@@ -74,11 +74,21 @@ class ActorService:
             "countries": [],
         }
 
-        # Fetch related reports (search by actor name)
+        # Fetch related reports: try STIX object filter first, fall back to name search
         try:
             raw_reports = self.client.report.list(
-                search=profile["name"], first=15, getAll=False
+                filters={
+                    "mode": "and",
+                    "filters": [{"key": "objectContains", "values": [actor_id]}],
+                    "filterGroups": [],
+                },
+                first=15,
+                getAll=False,
             ) or []
+            if not raw_reports:
+                raw_reports = self.client.report.list(
+                    search=profile["name"], first=15, getAll=False
+                ) or []
             reports = []
             for r in raw_reports:
                 pub = _format_date(r.get("published") or r.get("created"))

@@ -5,11 +5,24 @@ from pydantic import BaseModel
 from py_cti.llm.chain import ask
 from py_cti.llm.hunt import generate_hunt_query
 from py_cti.llm.actor_summary import generate_actor_summary
+from py_cti.llm.pivot_summary import generate_pivot_summary
+from py_cti.llm.alert_extractor import extract_iocs_from_alert, generate_alert_summary
+from py_cti.llm.graph_summary import generate_graph_summary
 from py_cti.rag.ingester import ingest_cti_query
 from py_cti.cti.client import CTIService
 from py_cti.cti.pivot import PivotService
 from py_cti.cti.actor import ActorService
+from py_cti.cti.graph import GraphService
 from py_cti.db.database import get_ask_logs, get_hunt_logs, get_stats
+from py_cti.cti.dashboard import DashboardService
+from py_cti.cti.attck import AttckService
+from py_cti.cti.scoring import ScoringService
+from py_cti.cti.compare import compare_actors
+from py_cti.cti.regional import RegionalThreatService
+from py_cti.cti.timeline import TimelineService
+from py_cti.db import mitre_db
+from py_cti.cti import mitre_fetch
+from py_cti.llm.mitre_qa import answer_mitre_question
 
 router = APIRouter()
 templates = Jinja2Templates(directory="web/templates")
@@ -32,9 +45,43 @@ class HuntRequest(BaseModel):
     lang: str = "en"
 
 
+class PivotSummaryRequest(BaseModel):
+    pivot: dict
+    lang: str = "en"
+
+
+class BulkPivotRequest(BaseModel):
+    iocs: list[str]
+
+
+class AlertEnrichRequest(BaseModel):
+    alert_text: str
+    lang: str = "en"
+
+
+class GraphRequest(BaseModel):
+    query: str
+    depth: int = 2
+    max_nodes: int = 60
+
+
+class GraphSummaryRequest(BaseModel):
+    graph: dict
+    lang: str = "en"
+
+
+class ScoringRequest(BaseModel):
+    iocs: list[str]
+
+
+class CompareRequest(BaseModel):
+    actor_a: str
+    actor_b: str
+
+
 @router.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+    return templates.TemplateResponse(request, "index.html", {"version": request.app.state.version})
 
 
 @router.post("/api/ask")
@@ -64,6 +111,41 @@ async def api_search(q: str, type: str = "indicator", limit: int = 10):
 async def api_pivot(ioc: str):
     svc = PivotService()
     return svc.pivot(ioc)
+
+
+@router.post("/api/pivot/summary")
+async def api_pivot_summary(body: PivotSummaryRequest):
+    summary = generate_pivot_summary(body.pivot, lang=body.lang)
+    return {"summary": summary}
+
+
+@router.post("/api/pivot/bulk")
+async def api_pivot_bulk(body: BulkPivotRequest):
+    svc = PivotService()
+    results = []
+    for ioc in body.iocs[:20]:
+        ioc = ioc.strip()
+        if not ioc:
+            continue
+        try:
+            results.append(svc.pivot(ioc))
+        except Exception:
+            results.append({"ioc": ioc, "type": "Unknown", "found": False})
+    return {"results": results}
+
+
+@router.post("/api/alert/enrich")
+async def api_alert_enrich(body: AlertEnrichRequest):
+    iocs = extract_iocs_from_alert(body.alert_text)
+    svc = PivotService()
+    pivots = []
+    for ioc in iocs[:10]:
+        try:
+            pivots.append(svc.pivot(ioc))
+        except Exception:
+            pivots.append({"ioc": ioc, "type": "Unknown", "found": False})
+    summary = generate_alert_summary(body.alert_text, iocs, pivots, lang=body.lang)
+    return {"iocs": iocs, "pivots": pivots, "summary": summary}
 
 
 @router.get("/api/actor")
@@ -112,6 +194,91 @@ async def api_logs_ask(limit: int = 50, offset: int = 0):
 @router.get("/api/logs/hunt")
 async def api_logs_hunt(limit: int = 50, offset: int = 0):
     return {"logs": get_hunt_logs(limit, offset)}
+
+
+@router.post("/api/graph")
+async def api_graph(body: GraphRequest):
+    svc = GraphService()
+    return svc.build_graph(body.query, depth=body.depth, max_nodes=body.max_nodes)
+
+
+@router.post("/api/graph/summary")
+async def api_graph_summary(body: GraphSummaryRequest):
+    summary = generate_graph_summary(body.graph, lang=body.lang)
+    return {"summary": summary}
+
+
+@router.get("/api/dashboard")
+async def api_dashboard():
+    return DashboardService().get_overview()
+
+
+@router.get("/api/attck/heatmap")
+async def api_attck_heatmap():
+    return AttckService().get_heatmap()
+
+
+@router.post("/api/ioc/score")
+async def api_ioc_score(body: ScoringRequest):
+    return {"results": ScoringService().score_iocs(body.iocs)}
+
+
+@router.post("/api/actor/compare")
+async def api_actor_compare(body: CompareRequest):
+    return compare_actors(body.actor_a, body.actor_b)
+
+
+@router.get("/api/regional")
+async def api_regional():
+    return RegionalThreatService().get_dashboard()
+
+
+@router.get("/api/timeline")
+async def api_timeline(name: str):
+    return TimelineService().build(name)
+
+
+# ── MITRE ATT&CK + CAR knowledge base ──────────────────────────────
+class MitreQARequest(BaseModel):
+    question: str
+    lang: str = "en"
+
+
+@router.get("/api/mitre/stats")
+async def api_mitre_stats():
+    return mitre_db.get_stats()
+
+
+@router.get("/api/mitre/attack")
+async def api_mitre_attack(q: str = "", tactic: str = "", limit: int = 60):
+    return {"results": mitre_db.search_techniques(q, tactic, limit)}
+
+
+@router.get("/api/mitre/attack/{mitre_id}")
+async def api_mitre_attack_detail(mitre_id: str):
+    t = mitre_db.get_technique(mitre_id)
+    return t or {"found": False}
+
+
+@router.get("/api/mitre/car")
+async def api_mitre_car(q: str = "", limit: int = 60):
+    return {"results": mitre_db.search_car(q, limit)}
+
+
+@router.get("/api/mitre/car/{car_id}")
+async def api_mitre_car_detail(car_id: str):
+    c = mitre_db.get_car(car_id)
+    return c or {"found": False}
+
+
+@router.post("/api/mitre/update")
+async def api_mitre_update():
+    return mitre_fetch.update_all()
+
+
+@router.post("/api/mitre/ask")
+async def api_mitre_ask(body: MitreQARequest):
+    return answer_mitre_question(body.question, lang=body.lang)
 
 
 @router.get("/api/logs/stats")

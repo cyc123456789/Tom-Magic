@@ -7,270 +7,664 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" />
-  <link rel="stylesheet" href="/static/css/style.css?v=16" />
+  <link rel="stylesheet" href="/static/css/style.css?v=31" />
 </head>
 <body>
 
-  <!-- Navigation rail (desktop) -->
+  <!-- Nav rail (desktop — icon only) -->
   <aside class="nav-rail">
     <div class="rail-logo">
       <span class="rail-logo-emoji">🦄</span>
-      <span class="rail-logo-text">Tom Magic</span>
     </div>
-
     <nav class="rail-nav">
-      <button class="rail-item active" data-tab="ask">
-        <span class="material-symbols-outlined">chat</span>
-        <span class="rail-label" data-i18n="nav_ask">詢問 AI</span>
+      <button class="rail-item active" data-tab="dashboard" title="儀表板">
+        <span class="material-symbols-outlined">dashboard</span>
       </button>
-      <button class="rail-item" data-tab="pivot">
+      <button class="rail-item" data-tab="regional" title="共產駭客威脅">
+        <span class="material-symbols-outlined">public</span>
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button class="rail-item" data-tab="pivot" title="IOC 樞紐">
         <span class="material-symbols-outlined">radar</span>
-        <span class="rail-label" data-i18n="nav_pivot">IOC 樞紐</span>
       </button>
-      <button class="rail-item" data-tab="hunt">
-        <span class="material-symbols-outlined">saved_search</span>
-        <span class="rail-label" data-i18n="nav_hunt">獵威脅</span>
+      <button class="rail-item" data-tab="alert" title="SIEM 告警">
+        <span class="material-symbols-outlined">security</span>
       </button>
-      <button class="rail-item" data-tab="actor">
+      <button class="rail-item" data-tab="score" title="IOC 評分">
+        <span class="material-symbols-outlined">crisis_alert</span>
+      </button>
+      <button class="rail-item" data-tab="graph" title="關係圖譜">
+        <span class="material-symbols-outlined">hub</span>
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button class="rail-item" data-tab="ask" title="詢問 AI">
+        <span class="material-symbols-outlined">chat</span>
+      </button>
+      <button class="rail-item" data-tab="actor" title="威脅組織">
         <span class="material-symbols-outlined">manage_accounts</span>
-        <span class="rail-label" data-i18n="nav_actor">威脅組織</span>
       </button>
-      <button class="rail-item" data-tab="search">
+      <button class="rail-item" data-tab="timeline" title="活動時間軸">
+        <span class="material-symbols-outlined">timeline</span>
+      </button>
+      <button class="rail-item" data-tab="compare" title="組織比較">
+        <span class="material-symbols-outlined">compare_arrows</span>
+      </button>
+      <button class="rail-item" data-tab="attck" title="ATT&amp;CK">
+        <span class="material-symbols-outlined">shield</span>
+      </button>
+      <button class="rail-item" data-tab="mitre" title="ATT&amp;CK / CAR 知識庫">
+        <span class="material-symbols-outlined">menu_book</span>
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button class="rail-item" data-tab="hunt" title="威脅獵捕">
+        <span class="material-symbols-outlined">saved_search</span>
+      </button>
+      <button class="rail-item" data-tab="search" title="搜尋">
         <span class="material-symbols-outlined">search</span>
-        <span class="rail-label" data-i18n="nav_search">搜尋</span>
       </button>
-      <button class="rail-item" data-tab="ingest" style="display:none">
-        <span class="material-symbols-outlined">cloud_sync</span>
-        <span class="rail-label" data-i18n="nav_ingest">資料匯入</span>
-      </button>
-      <button class="rail-item" data-tab="logs">
+
+      <div class="nav-divider"></div>
+
+      <button class="rail-item" data-tab="logs" title="記錄">
         <span class="material-symbols-outlined">history</span>
-        <span class="rail-label" data-i18n="nav_logs">記錄</span>
+      </button>
+      <button class="rail-item" data-tab="ingest" style="display:none" title="資料匯入">
+        <span class="material-symbols-outlined">cloud_sync</span>
       </button>
     </nav>
-
     <div class="rail-footer">
+      <button id="theme-toggle" class="theme-btn" title="切換主題">
+        <span class="material-symbols-outlined">dark_mode</span>
+      </button>
       <button id="lang-toggle" class="lang-btn">
-        <span class="material-symbols-outlined" style="font-size:16px">translate</span>
+        <span class="material-symbols-outlined" style="font-size:14px">translate</span>
         <span id="lang-label">EN</span>
       </button>
-      <span style="opacity:.45">OpenCTI · RAG · LLM</span>
+      <span style="opacity:.25;font-size:.55rem;font-family:var(--font-mono)">v{{ version }}</span>
     </div>
   </aside>
 
-  <!-- Main content -->
-  <main class="main">
+  <!-- Workspace: left panel + main content -->
+  <div class="workspace">
 
-    <!-- Ask AI -->
-    <div id="tab-ask" class="tab-content active">
-      <div class="chat-container">
-        <div id="chat-messages" class="chat-messages">
-          <div class="welcome-screen">
-            <span class="material-symbols-outlined welcome-icon">shield_lock</span>
-            <h1 class="welcome-title" data-i18n="welcome_title">Tom Magic 威脅情報助手</h1>
-            <p class="welcome-sub" data-i18n="welcome_sub">針對 OpenCTI 中建立索引的威脅行為者、指標與報告提出問題。</p>
-            <div class="chip-row">
-              <button class="md-chip" data-prompt-zh="目前追蹤哪些威脅行為者？" data-prompt-en="What threat actors are currently tracked?" data-i18n="chip_actors">威脅行為者</button>
-              <button class="md-chip" data-prompt-zh="顯示最近的惡意程式指標" data-prompt-en="Show me recent malware indicators" data-i18n="chip_malware">惡意程式指標</button>
-              <button class="md-chip" data-prompt-zh="摘要最新的威脅報告" data-prompt-en="Summarize the latest threat reports" data-i18n="chip_reports">最新報告</button>
-            </div>
-          </div>
+    <!-- ── Left contextual panel ─────────────────────── -->
+    <div class="ws-panel" id="ws-panel">
+
+      <!-- Dashboard -->
+      <div class="wsp" id="wsp-dashboard">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span data-i18n="nav_dashboard">儀表板</span>
+          <button id="btn-dash-refresh" class="wsp-icon-btn" title="重新整理">
+            <span class="material-symbols-outlined">refresh</span>
+          </button>
         </div>
-        <div class="chat-input-area">
-          <div class="chat-input-card">
-            <textarea id="question" rows="1" data-i18n-ph="ph_ask" autocomplete="off" spellcheck="false"></textarea>
-            <button id="btn-ask" class="fab-send" title="Send">
-              <span class="material-symbols-outlined">send</span>
+        <div class="wsp-body">
+          <p class="wsp-section-label" data-i18n="dash_quick">快速操作</p>
+          <div class="quick-actions-list">
+            <button class="quick-action-btn" data-switch="pivot">
+              <span class="material-symbols-outlined">radar</span>
+              <span data-i18n="nav_pivot">IOC 樞紐</span>
+            </button>
+            <button class="quick-action-btn" data-switch="graph">
+              <span class="material-symbols-outlined">hub</span>
+              <span data-i18n="nav_graph">關係圖</span>
+            </button>
+            <button class="quick-action-btn" data-switch="score">
+              <span class="material-symbols-outlined">crisis_alert</span>
+              <span data-i18n="nav_score">IOC 評分</span>
+            </button>
+            <button class="quick-action-btn" data-switch="compare">
+              <span class="material-symbols-outlined">compare_arrows</span>
+              <span data-i18n="nav_compare">比較</span>
+            </button>
+            <button class="quick-action-btn" data-switch="hunt">
+              <span class="material-symbols-outlined">saved_search</span>
+              <span data-i18n="nav_hunt">威脅獵捕</span>
+            </button>
+            <button class="quick-action-btn" data-switch="ask">
+              <span class="material-symbols-outlined">chat</span>
+              <span data-i18n="nav_ask">詢問 AI</span>
+            </button>
+            <button class="quick-action-btn" data-switch="actor">
+              <span class="material-symbols-outlined">manage_accounts</span>
+              <span data-i18n="nav_actor">威脅組織</span>
+            </button>
+            <button class="quick-action-btn" data-switch="attck">
+              <span class="material-symbols-outlined">shield</span>
+              <span data-i18n="nav_attck">ATT&amp;CK</span>
             </button>
           </div>
-          <p class="input-hint" data-i18n="hint_enter">Enter 送出 · Shift+Enter 換行</p>
         </div>
       </div>
-    </div>
 
-    <!-- IOC Pivot -->
-    <div id="tab-pivot" class="tab-content hidden">
-      <div class="page-header">
-        <h2 data-i18n="pivot_h2">IOC 樞紐分析</h2>
-        <p data-i18n="pivot_desc">輸入 IP、網域、雜湊值或 URL，查詢相關威脅行為者、惡意程式、行動與報告。</p>
+      <!-- Regional / state-nexus threat -->
+      <div class="wsp hidden" id="wsp-regional">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">public</span>
+          <span data-i18n="reg_h2">共產駭客威脅</span>
+          <button id="btn-regional-refresh" class="wsp-icon-btn" title="重新整理">
+            <span class="material-symbols-outlined">refresh</span>
+          </button>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="reg_desc">中國 / 俄羅斯 / 北韓 國家級駭客組織，及其對台灣與政府軍方的鎖定情形。</p>
+          <p class="wsp-section-label" data-i18n="reg_filter">篩選</p>
+          <div class="reg-filter-list">
+            <button class="reg-filter-btn active" data-regfilter="all" data-i18n="reg_filter_all">全部組織</button>
+            <button class="reg-filter-btn" data-regfilter="taiwan">
+              <span class="material-symbols-outlined" style="font-size:14px">flag</span>
+              <span data-i18n="reg_filter_tw">針對台灣</span>
+            </button>
+            <button class="reg-filter-btn" data-regfilter="govmil">
+              <span class="material-symbols-outlined" style="font-size:14px">account_balance</span>
+              <span data-i18n="reg_filter_gm">針對政府/軍方</span>
+            </button>
+            <button class="reg-filter-btn" data-regfilter="China">🇨🇳 <span data-i18n="reg_nexus_cn">中國</span></button>
+            <button class="reg-filter-btn" data-regfilter="Russia">🇷🇺 <span data-i18n="reg_nexus_ru">俄羅斯</span></button>
+            <button class="reg-filter-btn" data-regfilter="North Korea">🇰🇵 <span data-i18n="reg_nexus_kp">北韓</span></button>
+          </div>
+          <p class="wsp-hint-note" data-i18n="reg_note">歸因採用已知 APT 別名清單，並即時解析 OpenCTI 的 targets 關係。</p>
+        </div>
       </div>
-      <div class="search-row">
-        <div class="md-search-box">
+
+      <!-- IOC Pivot -->
+      <div class="wsp hidden" id="wsp-pivot">
+        <div class="wsp-hdr">
           <span class="material-symbols-outlined">radar</span>
-          <input id="pivot-ioc" type="text" data-i18n-ph="ph_pivot" autocomplete="off" spellcheck="false" />
+          <span data-i18n="pivot_h2">IOC 樞紐分析</span>
         </div>
-        <button id="btn-pivot" class="btn-filled">
-          <span data-i18n="btn_pivot">樞紐分析</span>
-        </button>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="pivot_desc">輸入 IP、網域、雜湊值或 URL，每行一個</p>
+          <textarea id="pivot-ioc" class="wsp-textarea" rows="6" data-i18n-ph="ph_pivot" autocomplete="off" spellcheck="false"></textarea>
+          <button id="btn-pivot" class="btn-filled wsp-btn">
+            <span class="material-symbols-outlined" style="font-size:16px">radar</span>
+            <span data-i18n="btn_pivot">樞紐分析</span>
+          </button>
+        </div>
       </div>
-      <div id="pivot-result" class="content-area"></div>
-    </div>
 
-    <!-- Hunt Query -->
-    <div id="tab-hunt" class="tab-content hidden">
-      <div class="page-header">
-        <h2 data-i18n="hunt_h2">獵威脅規則產生器</h2>
-        <p data-i18n="hunt_desc">利用 AI 從 IOC 及 MITRE ATT&amp;CK TTP 產生偵測規則。</p>
+      <!-- SIEM Alert -->
+      <div class="wsp hidden" id="wsp-alert">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">security</span>
+          <span data-i18n="alert_h2">SIEM 告警</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="alert_desc">貼上原始告警（JSON、Syslog、CEF），萃取 IOC 並查詢威脅情資</p>
+          <textarea id="alert-text" class="wsp-textarea" rows="12" data-i18n-ph="ph_alert" autocomplete="off" spellcheck="false"></textarea>
+          <button id="btn-alert-enrich" class="btn-filled wsp-btn">
+            <span class="material-symbols-outlined" style="font-size:16px">security</span>
+            <span data-i18n="btn_alert_enrich">富化分析</span>
+          </button>
+        </div>
       </div>
-      <div class="hunt-form">
-        <div class="hunt-grid">
-          <div class="form-field">
-            <label><span data-i18n="hunt_label_iocs">IOC 指標</span> <span class="hint" data-i18n="hunt_hint_line">每行一個</span></label>
-            <textarea id="hunt-iocs" rows="5" data-i18n-ph="ph_hunt_iocs"></textarea>
+
+      <!-- IOC Scoring -->
+      <div class="wsp hidden" id="wsp-score">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">crisis_alert</span>
+          <span data-i18n="score_h2">IOC 風險評分</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="score_desc">批次輸入 IOC，每行一個</p>
+          <textarea id="score-iocs" class="wsp-textarea" rows="10" data-i18n-ph="ph_score" autocomplete="off" spellcheck="false"></textarea>
+          <button id="btn-score" class="btn-filled wsp-btn">
+            <span class="material-symbols-outlined" style="font-size:16px">crisis_alert</span>
+            <span data-i18n="btn_score">評分</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Graph RAG -->
+      <div class="wsp hidden" id="wsp-graph">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">hub</span>
+          <span data-i18n="graph_h2">威脅關係圖譜</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="graph_desc">輸入組織名稱、威脅者或 IOC</p>
+          <input id="graph-seed" class="wsp-input" type="text" data-i18n-ph="ph_graph" autocomplete="off" />
+          <div class="wsp-row" style="margin-top:.6rem">
+            <label class="wsp-label" data-i18n="graph_depth_label">跳數</label>
+            <select id="graph-depth" class="md-select" style="flex:1">
+              <option value="1" data-i18n="graph_hop1">1 跳</option>
+              <option value="2" selected data-i18n="graph_hop2">2 跳</option>
+              <option value="3" data-i18n="graph_hop3">3 跳</option>
+            </select>
           </div>
-          <div class="form-field">
-            <label><span data-i18n="hunt_label_ttps">ATT&amp;CK TTP</span> <span class="hint" data-i18n="hunt_hint_line">每行一個</span></label>
-            <textarea id="hunt-ttps" rows="5" placeholder="T1566.001&#10;T1055&#10;T1059.003"></textarea>
+          <button id="btn-graph" class="btn-filled wsp-btn" style="margin-top:.75rem">
+            <span class="material-symbols-outlined" style="font-size:16px">device_hub</span>
+            <span data-i18n="btn_graph">建立圖譜</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ask AI -->
+      <div class="wsp hidden" id="wsp-ask">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">chat</span>
+          <span data-i18n="nav_ask">詢問 AI</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="welcome_sub">針對 OpenCTI 情資提問。</p>
+          <div class="wsp-chips">
+            <button class="md-chip" data-prompt-zh="目前追蹤哪些威脅行為者？" data-prompt-en="What threat actors are currently tracked?" data-i18n="chip_actors">威脅行為者</button>
+            <button class="md-chip" data-prompt-zh="顯示最近的惡意程式指標" data-prompt-en="Show me recent malware indicators" data-i18n="chip_malware">惡意程式</button>
+            <button class="md-chip" data-prompt-zh="摘要最新的威脅報告" data-prompt-en="Summarize the latest threat reports" data-i18n="chip_reports">最新報告</button>
           </div>
         </div>
-        <div class="hunt-grid" style="margin-top:.75rem">
-          <div class="form-field" style="flex:2">
-            <label><span data-i18n="hunt_label_ctx">背景說明</span> <span class="hint" data-i18n="hunt_hint_opt">選填</span></label>
-            <textarea id="hunt-context" rows="2" data-i18n-ph="ph_hunt_ctx"></textarea>
+      </div>
+
+      <!-- Actor Profile -->
+      <div class="wsp hidden" id="wsp-actor">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">manage_accounts</span>
+          <span data-i18n="actor_h2">威脅組織</span>
+        </div>
+        <div class="wsp-body">
+          <input id="actor-name" class="wsp-input" type="text" placeholder="APT29 · Lazarus Group · FIN7" autocomplete="off" />
+          <div class="wsp-row" style="margin-top:.5rem;gap:.4rem">
+            <button id="btn-actor" class="btn-filled" style="flex:1;justify-content:center;height:36px">
+              <span data-i18n="btn_actor">載入</span>
+            </button>
+            <button id="btn-actor-list" class="btn-tonal" style="flex:1;justify-content:center;height:36px">
+              <span data-i18n="btn_actor_list">全部</span>
+            </button>
           </div>
-          <div class="form-field" style="flex:1">
-            <label data-i18n="hunt_label_platform">平台</label>
-            <select id="hunt-platform" class="md-select">
+        </div>
+      </div>
+
+      <!-- Activity Timeline -->
+      <div class="wsp hidden" id="wsp-timeline">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">timeline</span>
+          <span data-i18n="tl_h2">活動時間軸</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="tl_desc">輸入威脅組織或攻擊行動名稱，視覺化其活動歷程：首次/最後觀察、關聯攻擊行動與情報報告發布。</p>
+          <input id="timeline-name" class="wsp-input" type="text" placeholder="APT41 · Sandworm · Lazarus Group" autocomplete="off" />
+          <button id="btn-timeline" class="btn-filled wsp-btn" style="margin-top:.5rem">
+            <span class="material-symbols-outlined" style="font-size:16px">timeline</span>
+            <span data-i18n="btn_timeline">建立時間軸</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Actor Compare -->
+      <div class="wsp hidden" id="wsp-compare">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">compare_arrows</span>
+          <span data-i18n="compare_h2">組織比較</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-label" style="margin-bottom:.3rem">組織 A</p>
+          <input id="compare-a" class="wsp-input" type="text" placeholder="APT28" autocomplete="off" />
+          <p class="wsp-label" style="margin:.6rem 0 .3rem">組織 B</p>
+          <input id="compare-b" class="wsp-input" type="text" placeholder="Lazarus Group" autocomplete="off" />
+          <button id="btn-compare" class="btn-filled wsp-btn" style="margin-top:.75rem">
+            <span data-i18n="btn_compare">比較</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ATT&CK -->
+      <div class="wsp hidden" id="wsp-attck">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">shield</span>
+          <span data-i18n="attck_h2">ATT&amp;CK 熱圖</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="attck_desc">OpenCTI 中已收錄的 ATT&amp;CK 戰術與技術分佈圖</p>
+          <button id="btn-attck-load" class="btn-filled wsp-btn" style="margin-top:.5rem">
+            <span class="material-symbols-outlined" style="font-size:16px">refresh</span>
+            <span data-i18n="btn_attck_load">載入熱圖</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MITRE ATT&CK / CAR knowledge base -->
+      <div class="wsp hidden" id="wsp-mitre">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">menu_book</span>
+          <span data-i18n="mitre_h2">ATT&amp;CK / CAR 知識庫</span>
+        </div>
+        <div class="wsp-body">
+          <div class="mitre-mode-tabs">
+            <button class="mitre-mode-btn active" data-mmode="attck" data-i18n="mitre_mode_attck">ATT&amp;CK</button>
+            <button class="mitre-mode-btn" data-mmode="car" data-i18n="mitre_mode_car">CAR</button>
+            <button class="mitre-mode-btn" data-mmode="ask" data-i18n="mitre_mode_ask">AI 詢問</button>
+          </div>
+
+          <!-- search mode (attck + car) -->
+          <div id="mitre-search-pane">
+            <input id="mitre-q" class="wsp-input" type="text" data-i18n-ph="mitre_search_ph" autocomplete="off" />
+            <select id="mitre-tactic" class="md-select" style="width:100%;margin-top:.5rem">
+              <option value="" data-i18n="mitre_all_tactics">全部戰術</option>
+              <option value="reconnaissance">Reconnaissance</option>
+              <option value="resource-development">Resource Development</option>
+              <option value="initial-access">Initial Access</option>
+              <option value="execution">Execution</option>
+              <option value="persistence">Persistence</option>
+              <option value="privilege-escalation">Privilege Escalation</option>
+              <option value="defense-evasion">Defense Evasion</option>
+              <option value="credential-access">Credential Access</option>
+              <option value="discovery">Discovery</option>
+              <option value="lateral-movement">Lateral Movement</option>
+              <option value="collection">Collection</option>
+              <option value="command-and-control">Command and Control</option>
+              <option value="exfiltration">Exfiltration</option>
+              <option value="impact">Impact</option>
+            </select>
+            <button id="btn-mitre-search" class="btn-filled wsp-btn" style="margin-top:.5rem">
+              <span class="material-symbols-outlined" style="font-size:16px">search</span>
+              <span data-i18n="btn_search">搜尋</span>
+            </button>
+          </div>
+
+          <!-- ask mode -->
+          <div id="mitre-ask-pane" class="hidden">
+            <p class="wsp-desc" data-i18n="mitre_ask_desc">用自然語言詢問 ATT&amp;CK 技術或 CAR 偵測分析。</p>
+            <textarea id="mitre-ask-q" class="wsp-textarea" rows="4" data-i18n-ph="mitre_ask_ph"></textarea>
+            <button id="btn-mitre-ask" class="btn-filled wsp-btn" style="margin-top:.5rem">
+              <span class="material-symbols-outlined" style="font-size:16px">auto_awesome</span>
+              <span data-i18n="mitre_ask_btn">詢問 AI</span>
+            </button>
+          </div>
+
+          <div class="mitre-kb-foot">
+            <div id="mitre-stats" class="mitre-stats"></div>
+            <button id="btn-mitre-update" class="btn-tonal" style="width:100%;justify-content:center;margin-top:.5rem">
+              <span class="material-symbols-outlined" style="font-size:15px">cloud_download</span>
+              <span data-i18n="mitre_update_btn">更新資料</span>
+            </button>
+            <p class="wsp-hint-note" data-i18n="mitre_update_note">從 MITRE 官方來源抓取最新 ATT&amp;CK 與 CAR。也可用 scripts/update_mitre.py 定期排程。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hunt -->
+      <div class="wsp hidden" id="wsp-hunt">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">saved_search</span>
+          <span data-i18n="hunt_h2">威脅獵捕</span>
+        </div>
+        <div class="wsp-body">
+          <div class="form-field">
+            <label class="wsp-label"><span data-i18n="hunt_label_iocs">IOC 指標</span> <span class="hint" data-i18n="hunt_hint_line">每行一個</span></label>
+            <textarea id="hunt-iocs" class="wsp-textarea" rows="4" data-i18n-ph="ph_hunt_iocs"></textarea>
+          </div>
+          <div class="form-field" style="margin-top:.5rem">
+            <label class="wsp-label"><span data-i18n="hunt_label_ttps">ATT&amp;CK TTP</span> <span class="hint" data-i18n="hunt_hint_line">每行一個</span></label>
+            <textarea id="hunt-ttps" class="wsp-textarea" rows="3" placeholder="T1566.001&#10;T1055&#10;T1059.003"></textarea>
+          </div>
+          <div class="form-field" style="margin-top:.5rem">
+            <label class="wsp-label"><span data-i18n="hunt_label_ctx">背景說明</span> <span class="hint" data-i18n="hunt_hint_opt">選填</span></label>
+            <textarea id="hunt-context" class="wsp-textarea" rows="2" data-i18n-ph="ph_hunt_ctx"></textarea>
+          </div>
+          <div class="form-field" style="margin-top:.5rem">
+            <label class="wsp-label" data-i18n="hunt_label_platform">平台</label>
+            <select id="hunt-platform" class="md-select" style="width:100%;margin-top:.3rem">
               <option value="Sigma" data-i18n="opt_sigma">Sigma（通用）</option>
               <option value="KQL">KQL (Sentinel / Defender)</option>
               <option value="YARA">YARA</option>
               <option value="Splunk SPL">Splunk SPL</option>
             </select>
           </div>
-        </div>
-        <div style="padding:1rem 1.5rem">
-          <button id="btn-hunt" class="btn-filled">
-            <span class="material-symbols-outlined" style="font-size:18px">auto_awesome</span>
+          <button id="btn-hunt" class="btn-filled wsp-btn" style="margin-top:.75rem">
+            <span class="material-symbols-outlined" style="font-size:16px">auto_awesome</span>
             <span data-i18n="btn_generate">產生規則</span>
           </button>
         </div>
       </div>
-      <div id="hunt-result" class="content-area"></div>
-    </div>
 
-    <!-- Actor Profile -->
-    <div id="tab-actor" class="tab-content hidden">
-      <div class="page-header">
-        <h2 data-i18n="actor_h2">威脅組織側寫</h2>
-        <p data-i18n="actor_desc">從 OpenCTI 提取威脅行為者的完整側寫，包含 TTP、惡意程式、行動及指標。</p>
-      </div>
-      <div class="search-row">
-        <div class="md-search-box">
-          <span class="material-symbols-outlined">manage_accounts</span>
-          <input id="actor-name" type="text" placeholder="APT29 · Lazarus Group · FIN7" autocomplete="off" />
-        </div>
-        <button id="btn-actor" class="btn-filled">
-          <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
-          <span data-i18n="btn_actor">載入側寫</span>
-        </button>
-        <button id="btn-actor-list" class="btn-filled" style="background:#137333">
-          <span class="material-symbols-outlined" style="font-size:18px">format_list_bulleted</span>
-          <span data-i18n="btn_actor_list">列出全部威脅者</span>
-        </button>
-      </div>
-      <div id="actor-breadcrumb" class="actor-breadcrumb hidden"></div>
-      <div id="actor-result" class="content-area"></div>
-    </div>
-
-    <!-- Search -->
-    <div id="tab-search" class="tab-content hidden">
-      <div class="page-header">
-        <h2 data-i18n="search_h2">搜尋 OpenCTI</h2>
-        <p data-i18n="search_desc">直接查詢 OpenCTI 中的指標、報告及威脅行為者。</p>
-      </div>
-      <div class="search-row">
-        <div class="md-search-box">
+      <!-- Search -->
+      <div class="wsp hidden" id="wsp-search">
+        <div class="wsp-hdr">
           <span class="material-symbols-outlined">search</span>
-          <input id="search-query" type="text" data-i18n-ph="ph_search" autocomplete="off" />
+          <span data-i18n="search_h2">搜尋 OpenCTI</span>
         </div>
-        <select id="search-type" class="md-select">
-          <option value="indicator" data-i18n="opt_indicators">指標</option>
-          <option value="report" data-i18n="opt_reports">報告</option>
-          <option value="threat" data-i18n="opt_threats">威脅行為者</option>
-        </select>
-        <button id="btn-search" class="btn-filled">
-          <span data-i18n="btn_search">搜尋</span>
-        </button>
-      </div>
-      <div id="search-results" class="content-area"></div>
-    </div>
-
-    <!-- Ingest -->
-    <div id="tab-ingest" class="tab-content hidden">
-      <div class="page-header">
-        <h2 data-i18n="ingest_h2">資料匯入</h2>
-        <p data-i18n="ingest_desc">從 OpenCTI 擷取資料並建立向量索引，供 RAG 查詢使用。</p>
-      </div>
-      <div class="search-row">
-        <div class="md-search-box">
-          <span class="material-symbols-outlined">cloud_sync</span>
-          <input id="ingest-query" type="text" data-i18n-ph="ph_ingest" autocomplete="off" />
-        </div>
-        <button id="btn-ingest" class="btn-filled">
-          <span data-i18n="btn_ingest">匯入</span>
-        </button>
-      </div>
-      <div id="ingest-result" class="content-area"></div>
-    </div>
-
-    <!-- Logs -->
-    <div id="tab-logs" class="tab-content hidden">
-      <div id="logs-stats" class="logs-stats"></div>
-      <div class="logs-toolbar">
-        <div class="logs-tab-group">
-          <button class="logs-tab-btn active" data-log="ask" data-i18n="logs_tab_ask">詢問 AI</button>
-          <button class="logs-tab-btn" data-log="hunt" data-i18n="logs_tab_hunt">獵威脅</button>
-        </div>
-        <div class="logs-search-wrap">
-          <span class="material-symbols-outlined logs-search-icon">search</span>
-          <input id="logs-search" type="text" class="logs-search-input"
-            data-i18n-ph="logs_search_ph" placeholder="搜尋記錄…" autocomplete="off" />
-          <button id="logs-search-clear" class="logs-search-clear hidden">
-            <span class="material-symbols-outlined">close</span>
+        <div class="wsp-body">
+          <input id="search-query" class="wsp-input" type="text" data-i18n-ph="ph_search" autocomplete="off" />
+          <select id="search-type" class="md-select" style="width:100%;margin-top:.5rem">
+            <option value="indicator" data-i18n="opt_indicators">指標</option>
+            <option value="report" data-i18n="opt_reports">報告</option>
+            <option value="threat" data-i18n="opt_threats">威脅行為者</option>
+          </select>
+          <button id="btn-search" class="btn-filled wsp-btn" style="margin-top:.5rem">
+            <span data-i18n="btn_search">搜尋</span>
           </button>
         </div>
       </div>
-      <div id="logs-count" class="logs-count"></div>
-      <div id="logs-result" class="content-area logs-content"></div>
-    </div>
 
-  </main>
+      <!-- Logs -->
+      <div class="wsp hidden" id="wsp-logs">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">history</span>
+          <span data-i18n="nav_logs">記錄</span>
+        </div>
+        <div class="wsp-body" style="padding:0">
+          <div style="padding:.55rem .7rem;border-bottom:1px solid rgba(0,212,255,0.06)">
+            <div class="logs-tab-group">
+              <button class="logs-tab-btn active" data-log="ask" data-i18n="logs_tab_ask">詢問 AI</button>
+              <button class="logs-tab-btn" data-log="hunt" data-i18n="logs_tab_hunt">威脅獵捕</button>
+            </div>
+          </div>
+          <div style="padding:.4rem .6rem">
+            <div class="logs-search-wrap" style="height:32px">
+              <span class="material-symbols-outlined logs-search-icon">search</span>
+              <input id="logs-search" type="text" class="logs-search-input" data-i18n-ph="logs_search_ph" placeholder="搜尋…" autocomplete="off" />
+              <button id="logs-search-clear" class="logs-search-clear hidden">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          </div>
+          <div id="logs-count" class="logs-count" style="padding:.15rem .75rem .25rem"></div>
+        </div>
+      </div>
+
+      <!-- Ingest (hidden tab) -->
+      <div class="wsp hidden" id="wsp-ingest">
+        <div class="wsp-hdr">
+          <span class="material-symbols-outlined">cloud_sync</span>
+          <span data-i18n="ingest_h2">資料匯入</span>
+        </div>
+        <div class="wsp-body">
+          <p class="wsp-desc" data-i18n="ingest_desc">從 OpenCTI 擷取資料並建立向量索引</p>
+          <input id="ingest-query" class="wsp-input" type="text" data-i18n-ph="ph_ingest" autocomplete="off" />
+          <button id="btn-ingest" class="btn-filled wsp-btn" style="margin-top:.5rem">
+            <span data-i18n="btn_ingest">匯入</span>
+          </button>
+          <div id="ingest-result" style="margin-top:.75rem;font-size:.8rem;font-family:var(--font-mono);color:var(--text-2)"></div>
+        </div>
+      </div>
+
+    </div><!-- /ws-panel -->
+
+    <!-- ── Main content ───────────────────────────────── -->
+    <main class="ws-main">
+
+      <!-- Regional / state-nexus threat -->
+      <div id="tab-regional" class="tab-content hidden">
+        <div id="regional-stats" class="bento-stats-strip"></div>
+        <div id="regional-result" class="content-area"></div>
+      </div>
+
+      <!-- Dashboard -->
+      <div id="tab-dashboard" class="tab-content active">
+        <div id="dash-stats-row" class="bento-stats-strip"></div>
+        <div class="bento-grid-2">
+          <div class="bento-tile bento-reports glass-tile">
+            <div class="bento-tile-hdr">
+              <span class="material-symbols-outlined">article</span>
+              <span data-i18n="dash_recent_reports">最新報告</span>
+              <span id="dash-reports-count" class="bento-count-badge"></span>
+            </div>
+            <div id="dash-reports" class="dash-reports-list bento-scroll"></div>
+          </div>
+          <div class="bento-col-right">
+            <div class="bento-tile glass-tile" style="flex:1;min-height:0">
+              <div class="bento-tile-hdr">
+                <span class="material-symbols-outlined">groups</span>
+                <span data-i18n="dash_top_actors">活躍威脅者</span>
+                <span id="dash-actors-count" class="bento-count-badge"></span>
+              </div>
+              <div id="dash-actors" class="dash-actors-list bento-scroll"></div>
+            </div>
+            <div class="bento-tile glass-tile" style="flex:0 0 auto">
+              <div class="bento-tile-hdr">
+                <span class="material-symbols-outlined">shield</span>
+                <span>ATT&amp;CK</span>
+                <span id="dash-attck-total" class="bento-count-badge"></span>
+              </div>
+              <div id="dash-attck-mini" class="attck-mini-wrap" style="max-height:130px;overflow-y:auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ask AI -->
+      <div id="tab-ask" class="tab-content hidden">
+        <div class="chat-container">
+          <div id="chat-messages" class="chat-messages">
+            <div class="welcome-screen">
+              <span class="material-symbols-outlined welcome-icon">shield_lock</span>
+              <h1 class="welcome-title" data-i18n="welcome_title">Tom Magic 威脅情報助手</h1>
+              <p class="welcome-sub" data-i18n="welcome_sub">針對 OpenCTI 中建立索引的威脅行為者、指標與報告提出問題。</p>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <div class="chat-input-card">
+              <textarea id="question" rows="1" data-i18n-ph="ph_ask" autocomplete="off" spellcheck="false"></textarea>
+              <button id="btn-ask" class="fab-send" title="Send">
+                <span class="material-symbols-outlined">send</span>
+              </button>
+            </div>
+            <p class="input-hint" data-i18n="hint_enter">Enter 送出 · Shift+Enter 換行</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- IOC Pivot result -->
+      <div id="tab-pivot" class="tab-content hidden">
+        <div id="pivot-result" class="content-area"></div>
+      </div>
+
+      <!-- IOC Score result -->
+      <div id="tab-score" class="tab-content hidden">
+        <div id="score-result" class="content-area"></div>
+      </div>
+
+      <!-- Alert result -->
+      <div id="tab-alert" class="tab-content hidden">
+        <div id="alert-result" class="content-area"></div>
+      </div>
+
+      <!-- Hunt result -->
+      <div id="tab-hunt" class="tab-content hidden">
+        <div id="hunt-result" class="content-area"></div>
+      </div>
+
+      <!-- Actor profile -->
+      <div id="tab-actor" class="tab-content hidden">
+        <div id="actor-breadcrumb" class="actor-breadcrumb hidden"></div>
+        <div id="actor-result" class="content-area"></div>
+      </div>
+
+      <!-- Activity Timeline -->
+      <div id="tab-timeline" class="tab-content hidden">
+        <div id="timeline-result" class="content-area"></div>
+      </div>
+
+      <!-- Compare result -->
+      <div id="tab-compare" class="tab-content hidden">
+        <div id="compare-result" class="content-area"></div>
+      </div>
+
+      <!-- Graph RAG -->
+      <div id="tab-graph" class="tab-content hidden">
+        <div id="graph-result" class="content-area"></div>
+      </div>
+
+      <!-- Search results -->
+      <div id="tab-search" class="tab-content hidden">
+        <div id="search-results" class="content-area"></div>
+      </div>
+
+      <!-- ATT&CK heatmap -->
+      <div id="tab-attck" class="tab-content hidden">
+        <div id="attck-result" class="content-area"></div>
+      </div>
+
+      <!-- MITRE knowledge base -->
+      <div id="tab-mitre" class="tab-content hidden">
+        <div id="mitre-result" class="content-area"></div>
+      </div>
+
+      <!-- Ingest (managed in wsp-ingest) -->
+      <div id="tab-ingest" class="tab-content hidden"></div>
+
+      <!-- Logs -->
+      <div id="tab-logs" class="tab-content hidden">
+        <div id="logs-stats" class="logs-stats"></div>
+        <div id="logs-result" class="content-area logs-content"></div>
+      </div>
+
+    </main>
+
+  </div><!-- /workspace -->
 
   <!-- Bottom nav (mobile) -->
   <nav class="bottom-nav">
-    <button class="bnav-item active" data-tab="ask">
-      <span class="material-symbols-outlined">chat</span>
-      <span data-i18n="bnav_ask">詢問</span>
+    <button class="bnav-item active" data-tab="dashboard">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span data-i18n="bnav_dashboard">儀表板</span>
     </button>
     <button class="bnav-item" data-tab="pivot">
       <span class="material-symbols-outlined">radar</span>
       <span data-i18n="bnav_pivot">樞紐</span>
     </button>
-    <button class="bnav-item" data-tab="hunt">
-      <span class="material-symbols-outlined">saved_search</span>
-      <span data-i18n="bnav_hunt">獵威脅</span>
+    <button class="bnav-item" data-tab="graph">
+      <span class="material-symbols-outlined">hub</span>
+      <span data-i18n="bnav_graph">圖譜</span>
     </button>
     <button class="bnav-item" data-tab="actor">
       <span class="material-symbols-outlined">manage_accounts</span>
       <span data-i18n="bnav_actor">組織</span>
     </button>
-    <button class="bnav-item" data-tab="search">
-      <span class="material-symbols-outlined">search</span>
-      <span data-i18n="bnav_search">搜尋</span>
+    <button class="bnav-item" data-tab="hunt">
+      <span class="material-symbols-outlined">saved_search</span>
+      <span data-i18n="bnav_hunt">威脅獵捕</span>
     </button>
   </nav>
 
-  <!-- Loading bar -->
   <div id="loading" class="loading-bar hidden"></div>
-
-  <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
+
+  <!-- Command palette (⌘K / Ctrl+K) -->
+  <div id="cmdk" class="cmdk-overlay hidden">
+    <div class="cmdk-box glass-tile">
+      <div class="cmdk-input-row">
+        <span class="material-symbols-outlined cmdk-icon">search</span>
+        <input id="cmdk-input" type="text" data-i18n-ph="cmdk_ph" placeholder="跳到功能、查詢 IOC 或威脅組織…" autocomplete="off" spellcheck="false" />
+        <kbd class="cmdk-esc">ESC</kbd>
+      </div>
+      <div id="cmdk-list" class="cmdk-list"></div>
+    </div>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
-  <script src="/static/js/app.js?v=16"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script src="/static/js/app.js?v=31"></script>
 </body>
 </html>

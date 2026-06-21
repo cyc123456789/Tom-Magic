@@ -34,14 +34,34 @@ _LANG_INSTRUCTIONS = {
     "en":    "Respond in English.",
 }
 
+_KEYWORD_PROMPT = ChatPromptTemplate.from_messages([
+    ("system",
+     "You are a CTI search assistant. Extract the most important English search keywords "
+     "from the user's question for querying a Cyber Threat Intelligence database. "
+     "The database stores data in English only. "
+     "Return ONLY the English keywords (1-6 words), no explanation, no punctuation."),
+    ("human", "{question}"),
+])
+
+
+def _has_cjk(text: str) -> bool:
+    return any('一' <= c <= '鿿' for c in text)
+
+
+def _extract_search_terms(question: str) -> str:
+    """Translate/extract English keywords when question is non-English."""
+    chain = _KEYWORD_PROMPT | _llm | StrOutputParser()
+    return chain.invoke({"question": question}).strip()
+
 
 def _build_context(question: str) -> tuple[str, list[dict]]:
     """Query OpenCTI directly and return (context_text, sources)."""
+    search_query = _extract_search_terms(question) if _has_cjk(question) else question
     svc = CTIService()
     parts = []
     sources = []
 
-    for item in svc.search_indicators(question, limit=15):
+    for item in svc.search_indicators(search_query, limit=15):
         name = item.get("name", "")
         parts.append(
             f"[Indicator] {name}\n"
@@ -50,7 +70,7 @@ def _build_context(question: str) -> tuple[str, list[dict]]:
         )
         sources.append({"type": "indicator", "name": name, "id": item.get("id", "")})
 
-    for item in svc.search_reports(question, limit=8):
+    for item in svc.search_reports(search_query, limit=8):
         name = item.get("name", "")
         parts.append(
             f"[Report] {name}\n"
@@ -59,7 +79,7 @@ def _build_context(question: str) -> tuple[str, list[dict]]:
         )
         sources.append({"type": "report", "name": name, "id": item.get("id", "")})
 
-    for item in svc.search_threats(question, limit=5):
+    for item in svc.search_threats(search_query, limit=5):
         name = item.get("name", "")
         parts.append(
             f"[Threat Actor] {name}\n"
