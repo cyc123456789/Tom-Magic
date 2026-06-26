@@ -189,8 +189,12 @@ class RegionalThreatService:
     def _taiwan_reports(self) -> list[dict]:
         out: list[dict] = []
         try:
-            raw = self.client.report.list(search="Taiwan", first=8, getAll=False) or []
-            for r in raw:
+            raw = self.client.report.list(
+                search="Taiwan", first=20, getAll=False,
+                orderBy="published", orderMode="desc",
+            ) or []
+            raw.sort(key=lambda r: r.get("published") or "", reverse=True)
+            for r in raw[:10]:
                 pub = r.get("published") or r.get("created") or ""
                 out.append({
                     "id": r.get("id", ""),

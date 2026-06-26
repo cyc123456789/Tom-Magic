@@ -37,6 +37,8 @@ Cite the relevant IDs (e.g. T1059.001, CAR-2014-04-003) inline. If the context i
 === CAR analytics ===
 {analytics}
 
+User question: {question}
+
 Provide a concise, well-structured answer in markdown.""")
 
 _STOP = {
@@ -102,6 +104,7 @@ def answer_mitre_question(question: str, lang: str = "en") -> dict:
         "lang_instruction": _LANG.get(lang, _LANG["en"]),
         "techniques": _fmt_techniques(techs),
         "analytics": _fmt_car(cars),
+        "question": question,
     })
     return {
         "answer": answer,

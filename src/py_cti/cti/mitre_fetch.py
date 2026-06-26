@@ -48,40 +48,113 @@ def _now() -> str:
 
 # ── ATT&CK ──────────────────────────────────────────────────────────────────
 def _parse_attack_bundle(bundle: dict, domain: str) -> list[dict]:
+    objects = bundle.get("objects", [])
+
+    # Pass 1: index all STIX objects by id
+    _ACTOR_TYPES = {"intrusion-set", "malware", "tool", "campaign"}
+    coa_by_id: dict[str, dict] = {}        # course-of-action (mitigations)
+    actor_by_id: dict[str, dict] = {}      # threat actors / software
+    data_src_by_id: dict[str, dict] = {}   # x-mitre-data-source
+    data_comp_by_id: dict[str, dict] = {}  # x-mitre-data-component
+
+    # technique rows keyed by STIX id so relationships can reference them
+    tech_by_stix: dict[str, dict] = {}
+
+    for obj in objects:
+        otype = obj.get("type", "")
+        oid = obj.get("id", "")
+        if not oid:
+            continue
+        if otype == "course-of-action":
+            coa_by_id[oid] = obj
+        elif otype in _ACTOR_TYPES:
+            actor_by_id[oid] = obj
+        elif otype == "x-mitre-data-source":
+            data_src_by_id[oid] = obj
+        elif otype == "x-mitre-data-component":
+            data_comp_by_id[oid] = obj
+        elif otype == "attack-pattern":
+            mitre_id, url = "", ""
+            for ref in obj.get("external_references", []):
+                if ref.get("source_name") == "mitre-attack":
+                    mitre_id = ref.get("external_id", "")
+                    url = ref.get("url", "")
+                    break
+            if not mitre_id:
+                continue
+            tactics = [
+                ph.get("phase_name", "")
+                for ph in obj.get("kill_chain_phases", [])
+                if ph.get("kill_chain_name", "").startswith("mitre")
+            ]
+            tech_by_stix[oid] = {
+                "mitre_id":        mitre_id,
+                "stix_id":         oid,
+                "name":            obj.get("name", ""),
+                "description":     obj.get("description", "") or "",
+                "tactics":         json.dumps(sorted(set(t for t in tactics if t))),
+                "platforms":       json.dumps(obj.get("x_mitre_platforms", []) or []),
+                "data_sources":    json.dumps(obj.get("x_mitre_data_sources", []) or []),
+                "detection":       obj.get("x_mitre_detection", "") or "",
+                "domain":          domain,
+                "is_subtechnique": 1 if obj.get("x_mitre_is_subtechnique") else 0,
+                "parent_id":       mitre_id.split(".")[0] if "." in mitre_id else "",
+                "url":             url,
+                "version":         obj.get("x_mitre_version", "") or "",
+                "deprecated":      1 if (obj.get("x_mitre_deprecated") or obj.get("revoked")) else 0,
+                "_mitigations":     [],
+                "_procedures":      [],
+                "_detection_refs":  [],
+            }
+
+    # Pass 2: walk relationships to fill mitigations + procedure examples
+    for obj in objects:
+        if obj.get("type") != "relationship":
+            continue
+        rel_type = obj.get("relationship_type", "")
+        src = obj.get("source_ref", "")
+        tgt = obj.get("target_ref", "")
+
+        if rel_type == "mitigates" and tgt in tech_by_stix and src in coa_by_id:
+            coa = coa_by_id[src]
+            mit_id = ""
+            for ref in coa.get("external_references", []):
+                if ref.get("source_name") == "mitre-attack":
+                    mit_id = ref.get("external_id", "")
+                    break
+            tech_by_stix[tgt]["_mitigations"].append({
+                "id":          mit_id,
+                "name":        coa.get("name", ""),
+                "description": obj.get("description") or coa.get("description") or "",
+            })
+
+        elif rel_type == "uses" and tgt in tech_by_stix and src in actor_by_id:
+            actor = actor_by_id[src]
+            desc = (obj.get("description") or "").strip()
+            if desc:
+                tech_by_stix[tgt]["_procedures"].append({
+                    "source_name": actor.get("name", ""),
+                    "source_type": actor.get("type", ""),
+                    "description": desc,
+                })
+
+        elif rel_type == "detects" and tgt in tech_by_stix and src in data_comp_by_id:
+            comp = data_comp_by_id[src]
+            ds_ref = comp.get("x_mitre_data_source_ref", "")
+            ds_name = data_src_by_id.get(ds_ref, {}).get("name", "") if ds_ref else ""
+            tech_by_stix[tgt]["_detection_refs"].append({
+                "data_source": ds_name,
+                "component":   comp.get("name", ""),
+                "description": obj.get("description", "") or "",
+            })
+
+    # Serialize list fields and remove temporary keys
     rows: list[dict] = []
-    for obj in bundle.get("objects", []):
-        if obj.get("type") != "attack-pattern":
-            continue
-        # external_references holds the T#### id and url
-        mitre_id, url = "", ""
-        for ref in obj.get("external_references", []):
-            if ref.get("source_name") == "mitre-attack":
-                mitre_id = ref.get("external_id", "")
-                url = ref.get("url", "")
-                break
-        if not mitre_id:
-            continue
-        tactics = [
-            ph.get("phase_name", "")
-            for ph in obj.get("kill_chain_phases", [])
-            if ph.get("kill_chain_name", "").startswith("mitre")
-        ]
-        rows.append({
-            "mitre_id":        mitre_id,
-            "stix_id":         obj.get("id", ""),
-            "name":            obj.get("name", ""),
-            "description":     obj.get("description", "") or "",
-            "tactics":         json.dumps(sorted(set(t for t in tactics if t))),
-            "platforms":       json.dumps(obj.get("x_mitre_platforms", []) or []),
-            "data_sources":    json.dumps(obj.get("x_mitre_data_sources", []) or []),
-            "detection":       obj.get("x_mitre_detection", "") or "",
-            "domain":          domain,
-            "is_subtechnique": 1 if obj.get("x_mitre_is_subtechnique") else 0,
-            "parent_id":       mitre_id.split(".")[0] if "." in mitre_id else "",
-            "url":             url,
-            "version":         obj.get("x_mitre_version", "") or "",
-            "deprecated":      1 if (obj.get("x_mitre_deprecated") or obj.get("revoked")) else 0,
-        })
+    for row in tech_by_stix.values():
+        row["mitigations"]    = json.dumps(row.pop("_mitigations"))
+        row["procedures"]     = json.dumps(row.pop("_procedures"))
+        row["detection_refs"] = json.dumps(row.pop("_detection_refs"))
+        rows.append(row)
     return rows
 
 

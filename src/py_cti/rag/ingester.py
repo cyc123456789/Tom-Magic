@@ -28,6 +28,19 @@ def _report_to_doc(item: dict) -> Document:
     )
 
 
+def _actor_to_doc(item: dict) -> Document:
+    aliases = ", ".join(item.get("aliases") or [])
+    content = (
+        f"Threat Actor: {item.get('name', '')}\n"
+        f"Aliases: {aliases or 'N/A'}\n"
+        f"Description: {item.get('description', '')}"
+    )
+    return Document(
+        page_content=content,
+        metadata={"id": item.get("id", ""), "type": "threat-actor", "name": item.get("name", "")},
+    )
+
+
 def ingest_cti_query(query: str) -> int:
     svc = CTIService()
     docs: list[Document] = []
@@ -38,6 +51,7 @@ def ingest_cti_query(query: str) -> int:
     reports = svc.search_reports(query, limit=10)
     docs.extend(_report_to_doc(r) for r in reports)
 
-    if docs:
-        ingest_documents(docs)
-    return len(docs)
+    threats = svc.search_threats(query, limit=10)
+    docs.extend(_actor_to_doc(t) for t in threats)
+
+    return ingest_documents(docs)

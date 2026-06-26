@@ -13,7 +13,7 @@ from py_cti.cti.client import CTIService
 from py_cti.cti.pivot import PivotService
 from py_cti.cti.actor import ActorService
 from py_cti.cti.graph import GraphService
-from py_cti.db.database import get_ask_logs, get_hunt_logs, get_stats
+from py_cti.db.database import get_ask_logs, get_hunt_logs, get_mitre_ask_logs, get_stats, log_ask
 from py_cti.cti.dashboard import DashboardService
 from py_cti.cti.attck import AttckService
 from py_cti.cti.scoring import ScoringService
@@ -93,6 +93,20 @@ async def api_ask(body: QueryRequest):
 async def api_ingest(body: IngestRequest):
     count = ingest_cti_query(body.query)
     return {"ingested": count, "query": body.query}
+
+
+_RAG_DEFAULT_TOPICS = [
+    "malware", "ransomware", "APT", "phishing", "backdoor",
+    "credential theft", "supply chain", "espionage",
+    "Taiwan", "government", "critical infrastructure",
+]
+
+@router.post("/api/rag/refresh")
+async def api_rag_refresh():
+    total = 0
+    for topic in _RAG_DEFAULT_TOPICS:
+        total += ingest_cti_query(topic)
+    return {"ingested": total, "topics": len(_RAG_DEFAULT_TOPICS)}
 
 
 @router.get("/api/search")
@@ -191,6 +205,11 @@ async def api_logs_ask(limit: int = 50, offset: int = 0):
     return {"logs": get_ask_logs(limit, offset)}
 
 
+@router.get("/api/logs/mitre")
+async def api_logs_mitre(limit: int = 200, offset: int = 0):
+    return {"logs": get_mitre_ask_logs(limit, offset)}
+
+
 @router.get("/api/logs/hunt")
 async def api_logs_hunt(limit: int = 50, offset: int = 0):
     return {"logs": get_hunt_logs(limit, offset)}
@@ -244,6 +263,14 @@ class MitreQARequest(BaseModel):
     lang: str = "en"
 
 
+class MitreAskLogRequest(BaseModel):
+    question: str
+    answer: str
+    sources: list[str] = []
+    lang: str = "en"
+    duration_ms: int = 0
+
+
 @router.get("/api/mitre/stats")
 async def api_mitre_stats():
     return mitre_db.get_stats()
@@ -271,6 +298,11 @@ async def api_mitre_car_detail(car_id: str):
     return c or {"found": False}
 
 
+@router.get("/api/mitre/matrix")
+async def api_mitre_matrix():
+    return mitre_db.get_matrix()
+
+
 @router.post("/api/mitre/update")
 async def api_mitre_update():
     return mitre_fetch.update_all()
@@ -279,6 +311,18 @@ async def api_mitre_update():
 @router.post("/api/mitre/ask")
 async def api_mitre_ask(body: MitreQARequest):
     return answer_mitre_question(body.question, lang=body.lang)
+
+
+@router.post("/api/mitre/ask-log")
+async def api_mitre_ask_log(body: MitreAskLogRequest):
+    log_ask(
+        question=f"[MITRE KB] {body.question}",
+        answer=body.answer,
+        sources=body.sources,
+        lang=body.lang,
+        duration_ms=body.duration_ms,
+    )
+    return {"ok": True}
 
 
 @router.get("/api/logs/stats")

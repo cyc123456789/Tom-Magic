@@ -26,9 +26,13 @@ class DashboardService:
 
     def _get_reports(self) -> list[dict]:
         try:
-            raw = self.client.report.list(first=8, getAll=False) or []
+            raw = self.client.report.list(
+                first=20, getAll=False,
+                orderBy="published", orderMode="desc",
+            ) or []
+            raw.sort(key=lambda r: r.get("published") or "", reverse=True)
             result = []
-            for r in raw:
+            for r in raw[:10]:
                 labels = [lbl.get("value", "") for lbl in (r.get("objectLabel") or [])]
                 result.append({
                     "id": r.get("id", ""),

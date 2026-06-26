@@ -86,7 +86,8 @@ const LANG = {
     graph_legend_identity: '組織/產業', graph_legend_vuln: '漏洞',
     nav_logs: '記錄',
     logs_h2: '查詢記錄', logs_desc: 'AI 詢問與威脅狩獵的歷史記錄',
-    logs_tab_ask: '詢問 AI', logs_tab_hunt: '威脅獵捕',
+    logs_tab_ask: '詢問 AI', logs_tab_mitre: '知識庫', logs_tab_hunt: '威脅獵捕',
+    btn_rag_refresh: '更新 RAG', rag_refreshing: '向量庫更新中…', rag_refresh_done: '更新完成',
     logs_search_ph: '搜尋問題、回答、平台…', logs_no_match: '沒有符合的記錄',
     // Dashboard
     dash_h2: '威脅情資儀表板', dash_desc: 'OpenCTI 情報庫即時概覽',
@@ -116,8 +117,9 @@ const LANG = {
     cmdk_empty: '無相符結果',
     // MITRE knowledge base
     nav_mitre: '知識庫', mitre_h2: 'ATT&CK / CAR 知識庫',
-    mitre_mode_attck: 'ATT&CK', mitre_mode_car: 'CAR', mitre_mode_ask: 'AI 詢問',
-    mitre_search_ph: '搜尋技術名稱、T 編號或關鍵字…', mitre_all_tactics: '全部戰術',
+    mitre_mode_matrix: 'Matrix', mitre_mode_attck: 'ATT&CK', mitre_mode_car: 'CAR', mitre_mode_ask: 'AI 詢問',
+    mitre_search_ph: '搜尋 / 篩選技術名稱或 T 編號…', mitre_all_tactics: '全部戰術',
+    mitre_all_platforms: '全部平台', mitre_loading_matrix: '載入矩陣…',
     mitre_ask_desc: '用自然語言詢問 ATT&CK 技術或 CAR 偵測分析。',
     mitre_ask_ph: '例如：偵測 PowerShell 惡意執行有哪些 CAR 分析？', mitre_ask_btn: '詢問 AI',
     mitre_update_btn: '更新資料', mitre_update_note: '從 MITRE 官方來源抓取最新 ATT&CK 與 CAR。也可用 scripts/update_mitre.py 定期排程。',
@@ -125,6 +127,8 @@ const LANG = {
     mitre_searching: '搜尋中…', mitre_asking: 'AI 分析中…', mitre_no_results: '無相符結果，請先更新資料或換個關鍵字。',
     mitre_updating: '正在從 MITRE 抓取資料（約需 1–2 分鐘）…', mitre_update_done: '更新完成',
     mitre_tactics: '戰術', mitre_platforms: '平台', mitre_data_sources: '資料來源', mitre_detection: '偵測方式',
+    mitre_mitigations: '緩解措施', mitre_procedures: 'Procedure 範例', mitre_detection_refs: '偵測策略', mitre_no_desc: '（無描述）',
+    mitre_detection_hint: '尚無偵測策略資料 — 請點「更新資料」以載入 ATT&CK 最新偵測元件。',
     mitre_covers: '對應技術', mitre_implementations: '偵測實作', mitre_empty_kb: '知識庫尚無資料，請點「更新資料」。',
     mitre_cited: '參考依據', err_mitre: '操作失敗，請稍後再試。',
     // Score
@@ -253,7 +257,8 @@ const LANG = {
     graph_legend_identity: 'Identity/Sector', graph_legend_vuln: 'Vulnerability',
     nav_logs: 'Logs',
     logs_h2: 'Query Logs', logs_desc: 'History of AI queries and threat hunt generations',
-    logs_tab_ask: 'Ask AI', logs_tab_hunt: 'Hunt',
+    logs_tab_ask: 'Ask AI', logs_tab_mitre: 'Knowledge', logs_tab_hunt: 'Hunt',
+    btn_rag_refresh: 'Refresh RAG', rag_refreshing: 'Updating vector store…', rag_refresh_done: 'Update complete',
     logs_search_ph: 'Search questions, answers, platform…', logs_no_match: 'No matching logs',
     // Dashboard
     dash_h2: 'Threat Intelligence Dashboard', dash_desc: 'Real-time overview of OpenCTI knowledge base',
@@ -283,8 +288,9 @@ const LANG = {
     cmdk_empty: 'No matches',
     // MITRE knowledge base
     nav_mitre: 'Knowledge', mitre_h2: 'ATT&CK / CAR Knowledge Base',
-    mitre_mode_attck: 'ATT&CK', mitre_mode_car: 'CAR', mitre_mode_ask: 'Ask AI',
-    mitre_search_ph: 'Search technique name, T-ID or keyword…', mitre_all_tactics: 'All tactics',
+    mitre_mode_matrix: 'Matrix', mitre_mode_attck: 'ATT&CK', mitre_mode_car: 'CAR', mitre_mode_ask: 'Ask AI',
+    mitre_search_ph: 'Filter by technique name or T-ID…', mitre_all_tactics: 'All tactics',
+    mitre_all_platforms: 'All platforms', mitre_loading_matrix: 'Loading matrix…',
     mitre_ask_desc: 'Ask in natural language about ATT&CK techniques or CAR detection analytics.',
     mitre_ask_ph: 'e.g. Which CAR analytics detect malicious PowerShell?', mitre_ask_btn: 'Ask AI',
     mitre_update_btn: 'Update data', mitre_update_note: 'Fetch latest ATT&CK + CAR from official MITRE sources. Schedule scripts/update_mitre.py for periodic updates.',
@@ -292,6 +298,8 @@ const LANG = {
     mitre_searching: 'Searching…', mitre_asking: 'AI analyzing…', mitre_no_results: 'No matches. Update data or try another keyword.',
     mitre_updating: 'Fetching from MITRE (this takes 1–2 min)…', mitre_update_done: 'Update complete',
     mitre_tactics: 'Tactics', mitre_platforms: 'Platforms', mitre_data_sources: 'Data sources', mitre_detection: 'Detection',
+    mitre_mitigations: 'Mitigations', mitre_procedures: 'Procedure Examples', mitre_detection_refs: 'Detection Strategy', mitre_no_desc: '(no description)',
+    mitre_detection_hint: 'No detection data yet — click "Update data" to load ATT&CK detection components.',
     mitre_covers: 'Covers', mitre_implementations: 'Implementations', mitre_empty_kb: 'Knowledge base is empty — click "Update data".',
     mitre_cited: 'References', err_mitre: 'Operation failed, please try again.',
     // Score
@@ -1372,23 +1380,29 @@ function renderRegionalGroups() {
 }
 
 // ── MITRE ATT&CK / CAR knowledge base ─────────────────
-let _mitreMode = 'attck';
-let _mitreStatsLoaded = false;
+let _mitreMode = 'matrix';
+let _matrixData = null;
+let _matrixSearchTimer = null;
 
 function setMitreMode(mode) {
   _mitreMode = mode;
   document.querySelectorAll('.mitre-mode-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.mmode === mode));
   const searchPane = $('mitre-search-pane');
-  const askPane = $('mitre-ask-pane');
+  const askPane    = $('mitre-ask-pane');
   searchPane.classList.toggle('hidden', mode === 'ask');
   askPane.classList.toggle('hidden', mode !== 'ask');
-  // tactic filter only meaningful for ATT&CK
-  $('mitre-tactic').style.display = mode === 'attck' ? '' : 'none';
+
+  const isMatrix = mode === 'matrix';
+  const isCar    = mode === 'car';
+  $('mitre-platform').style.display  = isMatrix ? '' : 'none';
+  $('mitre-tactic').style.display    = isCar    ? '' : 'none';
+  $('btn-mitre-search').style.display = isCar   ? '' : 'none';
+
+  if (isMatrix) loadMitreMatrix();
 }
 
 async function loadMitreStats() {
-  if (_mitreStatsLoaded) return;
   try {
     const s = await apiFetch('/api/mitre/stats', {}, 30000);
     const meta = s.meta || {};
@@ -1397,15 +1411,165 @@ async function loadMitreStats() {
       <div class="mitre-stat"><span class="mitre-stat-val">${(s.techniques||0).toLocaleString()}</span> ${t('mitre_techniques')}</div>
       <div class="mitre-stat"><span class="mitre-stat-val">${(s.car||0).toLocaleString()}</span> ${t('mitre_car_analytics')}</div>
       <div class="mitre-stat-upd">${t('mitre_updated')}: ${upd}</div>`;
-    _mitreStatsLoaded = true;
-    // show empty hint if KB has no data yet
-    if (!s.techniques && !s.car) {
+    if (!s.techniques && !s.car && _mitreMode === 'matrix') {
       $('mitre-result').innerHTML = emptyState('menu_book', t('mitre_empty_kb'));
     }
   } catch { /* ignore */ }
 }
 
+// ── Navigator Matrix ────────────────────────────────────
+async function loadMitreMatrix() {
+  const resultEl = $('mitre-result');
+  if (_matrixData) { renderMatrix(); return; }
+  resultEl.innerHTML = `<div class="empty-state"><div class="thinking"><span></span><span></span><span></span></div><p style="margin-top:.75rem;font-size:.85rem;color:var(--text-2);font-family:var(--font-mono)">${t('mitre_loading_matrix')}</p></div>`;
+  try {
+    _matrixData = await apiFetch('/api/mitre/matrix', {}, 60000);
+    renderMatrix();
+  } catch {
+    resultEl.innerHTML = `<div class="error-msg"><span class="material-symbols-outlined">error</span>${t('err_mitre')}</div>`;
+  }
+}
+
+function renderMatrix() {
+  const resultEl = $('mitre-result');
+  const q    = ($('mitre-q').value || '').toLowerCase().trim();
+  const plat = ($('mitre-platform').value || '').toLowerCase();
+  const { tactics, techniques } = _matrixData;
+
+  let html = '<div class="nav-matrix-wrap"><div class="nav-matrix">';
+  for (const tac of tactics) {
+    const cells = techniques[tac.id] || [];
+    const visibleCells = cells.map(tech => renderMatrixCell(tech, q, plat)).filter(Boolean);
+    if (!visibleCells.length) continue;
+    html += `<div class="nav-tactic-col">`;
+    html += `<div class="nav-tactic-hdr" title="${escHtml(tac.name)}">${escHtml(tac.name)}</div>`;
+    html += visibleCells.join('');
+    html += `</div>`;
+  }
+  html += '</div></div>';
+  resultEl.innerHTML = html;
+
+  resultEl.querySelectorAll('.nav-tech-cell[data-id]').forEach(cell => {
+    cell.addEventListener('click', e => {
+      const id = cell.dataset.id;
+      if (cell.dataset.hasSubs === '1' && !e.shiftKey) {
+        const sg = cell.nextElementSibling;
+        if (sg && sg.classList.contains('nav-sub-group')) {
+          sg.classList.toggle('open');
+          cell.classList.toggle('subs-open');
+        }
+      }
+      resultEl.querySelectorAll('.nav-tech-cell.nav-selected').forEach(c => c.classList.remove('nav-selected'));
+      cell.classList.add('nav-selected');
+      showTechDetail(id);
+    });
+  });
+}
+
+function renderMatrixCell(tech, q, plat) {
+  if (plat && !tech.p.some(p => p.toLowerCase().includes(plat))) return '';
+  const id = tech.id, name = tech.name, procs = tech.procs || 0;
+  const hasSubs = tech.subs && tech.subs.length > 0;
+  const matchesSelf = !q || id.toLowerCase().includes(q) || name.toLowerCase().includes(q);
+  const matchesSubs = hasSubs && tech.subs.some(s =>
+    s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+  const matches = matchesSelf || matchesSubs;
+  const dimCls   = q && !matches ? ' nav-dim' : '';
+  const matchCls = q && matchesSelf ? ' nav-match' : '';
+  const subsCls  = hasSubs ? ' nav-has-subs' : '';
+  const alpha    = (0.1 + Math.min(procs / 10, 1) * 0.5).toFixed(2);
+  const styleProp = procs > 0 ? ` style="background:rgba(var(--accent-rgb),${alpha})"` : '';
+  let html = `<div class="nav-tech-cell${dimCls}${matchCls}${subsCls}" data-id="${escHtml(id)}" data-has-subs="${hasSubs ? '1' : '0'}" data-procs="${procs}"${styleProp}>
+    <span class="nav-cell-id">${escHtml(id)}</span>
+    <span class="nav-cell-name">${escHtml(name)}</span>
+  </div>`;
+  if (hasSubs) {
+    const autoOpen = q && matchesSubs ? ' open' : '';
+    const subItems = tech.subs.map(s => renderMatrixCell(s, q, plat)).filter(Boolean);
+    if (subItems.length) {
+      html += `<div class="nav-sub-group${autoOpen}">${subItems.join('')}</div>`;
+    }
+  }
+  return html;
+}
+
+function closeTechDetail() {
+  $('nav-detail-drawer').classList.remove('open');
+}
+
+async function showTechDetail(mitreId) {
+  const drawer  = $('nav-detail-drawer');
+  const content = $('nav-detail-content');
+  const hdrId   = $('nav-detail-hdr-id');
+  hdrId.textContent = mitreId;
+  drawer.classList.add('open');
+  content.innerHTML = `<div style="display:flex;justify-content:center;padding:2rem 0"><div class="thinking"><span></span><span></span><span></span></div></div>`;
+  try {
+    const d = await apiFetch(`/api/mitre/attack/${encodeURIComponent(mitreId)}`, {}, 15000);
+    if (!d || d.found === false) { content.innerHTML = `<p style="color:var(--text-2);padding:.5rem 0">Not found.</p>`; return; }
+
+    const tacChips = (d.tactics || []).map(x => `<span class="chip-badge chip-blue">${escHtml(x)}</span>`).join('');
+    const plats    = (d.platforms || []).join(', ');
+
+    const mkSection = (label, items, renderFn) => !items.length ? '' : `
+      <div class="nav-detail-section">
+        <div class="nav-detail-sec-label">${label} <span class="nav-detail-sec-count">${items.length}</span></div>
+        ${items.map(renderFn).join('')}
+      </div>`;
+
+    const detRefsHtml = mkSection(t('mitre_detection_refs'), d.detection_refs || [], dr => `
+      <div class="nav-detail-sec-item">
+        <span class="nav-detail-badge nav-detail-badge-ds">${escHtml(dr.data_source ? dr.data_source + ': ' + dr.component : dr.component)}</span>
+        ${dr.description ? `<p class="nav-detail-item-desc">${escHtml(dr.description.slice(0,300))}</p>` : ''}
+      </div>`);
+
+    const mitsHtml = mkSection(t('mitre_mitigations'), d.mitigations || [], m => `
+      <div class="nav-detail-sec-item">
+        ${m.id ? `<span class="nav-detail-badge">${escHtml(m.id)}</span>` : ''}
+        <span class="nav-detail-item-name">${escHtml(m.name)}</span>
+        ${m.description ? `<p class="nav-detail-item-desc">${escHtml(m.description.slice(0,350))}</p>` : ''}
+      </div>`);
+
+    const procsAll  = d.procedures || [];
+    const procsHtml = !procsAll.length ? '' : `
+      <div class="nav-detail-section">
+        <div class="nav-detail-sec-label">${t('mitre_procedures')} <span class="nav-detail-sec-count">${procsAll.length}</span></div>
+        ${procsAll.map(p => `
+          <div class="nav-detail-sec-item">
+            <span class="nav-detail-badge nav-detail-badge-type">${escHtml(p.source_type||'')}</span>
+            <span class="nav-detail-item-name">${escHtml(p.source_name)}</span>
+            ${p.description ? `<p class="nav-detail-item-desc">${escHtml(p.description.slice(0,280))}</p>` : ''}
+          </div>`).join('')}
+      </div>`;
+
+    content.innerHTML = `
+      <div class="nav-detail-id-row">
+        <span class="nav-detail-id">${escHtml(d.mitre_id)}</span>
+        ${d.url ? `<a href="${escHtml(d.url)}" target="_blank" rel="noopener" class="nav-detail-ext">↗ MITRE</a>` : ''}
+      </div>
+      <h3 class="nav-detail-title">${escHtml(d.name)}</h3>
+      <div class="nav-detail-chips">${tacChips}</div>
+      ${plats ? `<div class="nav-detail-meta">${t('mitre_platforms')}: ${escHtml(plats)}</div>` : ''}
+      <p class="nav-detail-desc">${escHtml((d.description||'').slice(0,800))}</p>
+      <div class="nav-detail-section">
+        <div class="nav-detail-sec-label">${t('mitre_detection_refs')}</div>
+        ${d.detection ? `<p class="nav-detail-item-desc" style="margin-bottom:.4rem">${escHtml(d.detection.slice(0,600))}</p>` : ''}
+        ${(d.detection_refs||[]).length
+          ? d.detection_refs.map(dr => `<div class="nav-detail-sec-item"><span class="nav-detail-badge nav-detail-badge-ds">${escHtml(dr.data_source ? dr.data_source + ': ' + dr.component : dr.component)}</span>${dr.description ? `<p class="nav-detail-item-desc">${escHtml(dr.description.slice(0,300))}</p>` : ''}</div>`).join('')
+          : `<p class="nav-detail-hint">${t('mitre_detection_hint')}</p>`}
+      </div>
+      ${mitsHtml}${procsHtml}`;
+  } catch {
+    content.innerHTML = `<div class="error-msg"><span class="material-symbols-outlined">error</span>${t('err_mitre')}</div>`;
+  }
+}
+
+// ── MITRE search ────────────────────────────────────────
 async function mitreSearch() {
+  if (_mitreMode === 'matrix') {
+    if (_matrixData) renderMatrix();
+    return;
+  }
   const q = $('mitre-q').value.trim();
   const resultEl = $('mitre-result');
   resultEl.innerHTML = `<div class="empty-state"><div class="thinking"><span></span><span></span><span></span></div><p style="margin-top:.75rem;font-size:.85rem;color:var(--text-2);font-family:var(--font-mono)">${t('mitre_searching')}</p></div>`;
@@ -1446,7 +1610,36 @@ function renderTechCard(d) {
         <p class="mitre-desc">${escHtml((d.description || '').slice(0, 600))}</p>
         ${plats ? `<div class="mitre-meta-line"><b>${t('mitre_platforms')}:</b> ${escHtml(plats)}</div>` : ''}
         ${(d.data_sources||[]).length ? `<div class="mitre-meta-line"><b>${t('mitre_data_sources')}:</b> ${escHtml((d.data_sources||[]).slice(0,6).join(', '))}</div>` : ''}
-        ${d.detection ? `<div class="mitre-meta-line"><b>${t('mitre_detection')}:</b> ${escHtml(d.detection.slice(0,400))}</div>` : ''}
+        ${d.detection ? `<div class="mitre-meta-line"><b>${t('mitre_detection')}:</b> ${escHtml(d.detection.slice(0,500))}</div>` : ''}
+        ${(d.detection_refs||[]).length ? `
+          <div class="mitre-section-label mitre-sec-toggle">${t('mitre_detection_refs')}<span class="mitre-sec-count">${d.detection_refs.length}</span></div>
+          <div class="mitre-section-body collapsed">
+            ${d.detection_refs.map(dr => `
+              <div class="mitre-sub-item">
+                <span class="mitre-sub-id mitre-sub-id-ds">${escHtml(dr.data_source ? dr.data_source + ': ' + dr.component : dr.component)}</span>
+                ${dr.description ? `<p class="mitre-sub-desc">${escHtml(dr.description.slice(0,300))}</p>` : ''}
+              </div>`).join('')}
+          </div>` : ''}
+        ${(d.mitigations||[]).length ? `
+          <div class="mitre-section-label mitre-sec-toggle">${t('mitre_mitigations')}<span class="mitre-sec-count">${d.mitigations.length}</span></div>
+          <div class="mitre-section-body collapsed">
+            ${d.mitigations.map(m => `
+              <div class="mitre-sub-item">
+                ${m.id ? `<span class="mitre-sub-id">${escHtml(m.id)}</span>` : ''}
+                <span class="mitre-sub-name">${escHtml(m.name)}</span>
+                ${m.description ? `<p class="mitre-sub-desc">${escHtml(m.description.slice(0,300))}</p>` : ''}
+              </div>`).join('')}
+          </div>` : ''}
+        ${(d.procedures||[]).length ? `
+          <div class="mitre-section-label mitre-sec-toggle">${t('mitre_procedures')}<span class="mitre-sec-count">${d.procedures.length}</span></div>
+          <div class="mitre-section-body collapsed">
+            ${d.procedures.map(p => `
+              <div class="mitre-sub-item">
+                <span class="mitre-sub-id mitre-sub-id-type">${escHtml(p.source_type||'')}</span>
+                <span class="mitre-sub-name">${escHtml(p.source_name)}</span>
+                ${p.description ? `<p class="mitre-sub-desc">${escHtml(p.description.slice(0,300))}</p>` : ''}
+              </div>`).join('')}
+          </div>` : ''}
       </div>
     </div>`;
 }
@@ -1467,7 +1660,9 @@ function renderCarCard(d) {
       <div class="mitre-chips">${techChips}</div>
       <div class="mitre-card-body">
         <p class="mitre-desc">${escHtml((d.description || '').slice(0, 600))}</p>
-        ${impls ? `<div class="mitre-meta-line"><b>${t('mitre_implementations')}:</b></div>${impls}` : ''}
+        ${impls ? `
+          <div class="mitre-section-label mitre-sec-toggle">${t('mitre_implementations')}<span class="mitre-sec-count">${(d.implementations||[]).length}</span></div>
+          <div class="mitre-section-body collapsed">${impls}</div>` : ''}
       </div>
     </div>`;
 }
@@ -1475,8 +1670,18 @@ function renderCarCard(d) {
 function bindMitreCardToggles() {
   document.querySelectorAll('#mitre-result .mitre-card[data-toggle]').forEach(card => {
     card.addEventListener('click', e => {
-      if (e.target.closest('a')) return;  // let external links work
+      if (e.target.closest('a,.mitre-sec-toggle')) return;
       card.classList.toggle('expanded');
+    });
+    card.querySelectorAll('.mitre-sec-toggle').forEach(tog => {
+      tog.addEventListener('click', e => {
+        e.stopPropagation();
+        tog.classList.toggle('open');
+        const body = tog.nextElementSibling;
+        if (body && body.classList.contains('mitre-section-body')) {
+          body.classList.toggle('collapsed');
+        }
+      });
     });
   });
 }
@@ -1486,6 +1691,7 @@ async function mitreAsk() {
   if (!q) return;
   const resultEl = $('mitre-result');
   resultEl.innerHTML = `<div class="empty-state"><div class="thinking"><span></span><span></span><span></span></div><p style="margin-top:.75rem;font-size:.85rem;color:var(--text-2);font-family:var(--font-mono)">${t('mitre_asking')}</p></div>`;
+  const t0 = Date.now();
   try {
     const data = await apiFetch('/api/mitre/ask', {
       method: 'POST',
@@ -1502,6 +1708,16 @@ async function mitreAsk() {
         ${cited ? `<div class="mitre-cited"><span class="mitre-cited-label">${t('mitre_cited')}:</span> ${cited}</div>` : ''}
       </div>`;
     highlightAll(resultEl);
+    // Save to ask_logs
+    const sources = [
+      ...(data.cited_techniques||[]).map(c => c.mitre_id),
+      ...(data.cited_car||[]).map(c => c.car_id),
+    ];
+    apiFetch('/api/mitre/ask-log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, answer: data.answer||'', sources, lang: currentLang, duration_ms: Date.now()-t0 }),
+    }, 5000).catch(() => {});
   } catch {
     resultEl.innerHTML = `<div class="error-msg"><span class="material-symbols-outlined">error</span>${t('err_mitre')}</div>`;
   }
@@ -1515,7 +1731,7 @@ async function mitreUpdate() {
   showToast(t('mitre_updating'));
   try {
     const r = await apiFetch('/api/mitre/update', { method: 'POST' }, 600_000);
-    _mitreStatsLoaded = false;
+    _matrixData = null;
     await loadMitreStats();
     showToast(`${t('mitre_update_done')}: ${r.techniques||0} ${t('mitre_techniques')} · ${r.car||0} CAR`);
   } catch {
@@ -1778,11 +1994,44 @@ document.querySelectorAll('.mitre-mode-btn[data-mmode]').forEach(b =>
 const mSearchBtn = $('btn-mitre-search');
 if (mSearchBtn) mSearchBtn.addEventListener('click', mitreSearch);
 const mQ = $('mitre-q');
-if (mQ) mQ.addEventListener('keydown', e => { if (e.key === 'Enter') mitreSearch(); });
+if (mQ) {
+  mQ.addEventListener('keydown', e => { if (e.key === 'Enter') mitreSearch(); });
+  // Live filter for matrix mode
+  mQ.addEventListener('input', () => {
+    if (_mitreMode !== 'matrix' || !_matrixData) return;
+    clearTimeout(_matrixSearchTimer);
+    _matrixSearchTimer = setTimeout(renderMatrix, 180);
+  });
+}
+const mPlatform = $('mitre-platform');
+if (mPlatform) mPlatform.addEventListener('change', () => { if (_matrixData) renderMatrix(); });
 const mAskBtn = $('btn-mitre-ask');
 if (mAskBtn) mAskBtn.addEventListener('click', mitreAsk);
 const mUpdBtn = $('btn-mitre-update');
 if (mUpdBtn) mUpdBtn.addEventListener('click', mitreUpdate);
+
+// ── RAG refresh ───────────────────────────────────────
+const _ragRefreshBtn = $('btn-rag-refresh');
+if (_ragRefreshBtn) {
+  _ragRefreshBtn.addEventListener('click', async () => {
+    const statusEl = $('rag-refresh-status');
+    _ragRefreshBtn.disabled = true;
+    _ragRefreshBtn.innerHTML = `<span class="material-symbols-outlined spin" style="font-size:15px">progress_activity</span> ${t('rag_refreshing')}`;
+    if (statusEl) statusEl.textContent = t('rag_refreshing');
+    try {
+      const r = await apiFetch('/api/rag/refresh', { method: 'POST' }, 300_000);
+      const msg = `${t('rag_refresh_done')} · ${r.ingested || 0} docs`;
+      if (statusEl) statusEl.textContent = msg;
+      showToast(msg);
+    } catch {
+      if (statusEl) statusEl.textContent = currentLang === 'zh-TW' ? '更新失敗' : 'Refresh failed';
+      showToast(currentLang === 'zh-TW' ? '更新 RAG 失敗' : 'RAG refresh failed', true);
+    } finally {
+      _ragRefreshBtn.disabled = false;
+      _ragRefreshBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size:15px">database_upload</span> <span data-i18n="btn_rag_refresh">${t('btn_rag_refresh')}</span>`;
+    }
+  });
+}
 
 // ── Timeline controls ─────────────────────────────────
 const tlBtn = $('btn-timeline');
@@ -2324,7 +2573,7 @@ function switchTab(tab) {
   if (tab === 'logs') loadLogs(_currentLogType);
   if (tab === 'dashboard') loadDashboard();
   if (tab === 'regional' && !_regionalData) loadRegional();
-  if (tab === 'mitre') loadMitreStats();
+  if (tab === 'mitre') { loadMitreStats(); if (_mitreMode === 'matrix') loadMitreMatrix(); }
 }
 
 function fmtTs(iso) {
@@ -2364,10 +2613,10 @@ async function loadLogs(type) {
     const stats = await apiFetch('/api/logs/stats');
     const zh = currentLang === 'zh-TW';
     $('logs-stats').innerHTML = [
-      { icon: 'forum',      lbl: zh ? 'AI 詢問' : 'Ask Queries', val: stats.ask_count.toLocaleString() },
-      { icon: 'timer',      lbl: zh ? '平均回答' : 'Avg Ask',    val: fmtDuration(stats.ask_avg_ms) },
-      { icon: 'manage_search', lbl: zh ? '威脅獵捕' : 'Hunt Queries', val: stats.hunt_count.toLocaleString() },
-      { icon: 'speed',      lbl: zh ? '平均產生' : 'Avg Hunt',   val: fmtDuration(stats.hunt_avg_ms) },
+      { icon: 'forum',        lbl: zh ? 'AI 詢問' : 'Ask Queries',    val: stats.ask_count.toLocaleString() },
+      { icon: 'menu_book',    lbl: zh ? '知識庫詢問' : 'KB Queries',  val: (stats.mitre_count||0).toLocaleString() },
+      { icon: 'manage_search',lbl: zh ? '威脅獵捕' : 'Hunt Queries',  val: stats.hunt_count.toLocaleString() },
+      { icon: 'timer',        lbl: zh ? '平均回答' : 'Avg Ask',       val: fmtDuration(stats.ask_avg_ms) },
     ].map(s => `<div class="logs-stat-chip">
       <span class="material-symbols-outlined stat-icon">${s.icon}</span>
       <div><div class="stat-val">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>
@@ -2423,6 +2672,7 @@ function renderFilteredLogs(query) {
   }
 
   el.innerHTML = filtered.map((log, i) => renderLogCard(log, _currentLogType, i, q)).join('');
+  highlightAll(el);   // syntax-highlight code blocks before height calc
 
   // Wire toggle buttons
   el.querySelectorAll('.log-toggle-btn').forEach(btn => {
@@ -2434,6 +2684,15 @@ function renderFilteredLogs(query) {
       btn.querySelector('.material-symbols-outlined').textContent = open ? 'expand_less' : 'expand_more';
     });
   });
+
+  el.querySelectorAll('.hunt-copy-btn[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+        btn.textContent = '✓';
+        setTimeout(() => { btn.textContent = '⎘'; }, 1200);
+      });
+    });
+  });
 }
 
 function renderLogCard(log, type, i, query = '') {
@@ -2441,24 +2700,38 @@ function renderLogCard(log, type, i, query = '') {
   const dur = fmtDuration(log.duration_ms);
   const langBadge = log.lang === 'zh-TW' ? '繁中' : 'EN';
 
-  if (type === 'ask') {
+  if (type === 'ask' || type === 'mitre') {
+    const isMitre = type === 'mitre';
     const sources = (() => { try { return JSON.parse(log.sources || '[]'); } catch { return []; } })();
-    const typeMap = { indicator: { cls: 'chip-blue', icon: 'tag' }, report: { cls: 'chip-grey', icon: 'description' }, 'threat-actor': { cls: 'chip-orange', icon: 'person' } };
-    const srcRows = sources.map(s => {
-      const m = typeMap[s.type] || { cls: 'chip-grey', icon: 'circle' };
-      return `<span class="chip-badge ${m.cls} chip-src">
-        <span class="material-symbols-outlined" style="font-size:11px;vertical-align:middle">${m.icon}</span>
-        ${highlight(s.name || '', query)}
-      </span>`;
-    }).join('');
+    const displayQ = isMitre ? log.question.replace(/^\[MITRE KB\]\s*/, '') : log.question;
+
+    let srcRows = '';
+    if (isMitre) {
+      // sources are MITRE IDs (strings), not objects
+      srcRows = sources.map(id => {
+        const cls = /^CAR-/.test(id) ? 'chip-purple' : 'chip-blue';
+        return `<span class="chip-badge ${cls}">${escHtml(String(id))}</span>`;
+      }).join('');
+    } else {
+      const typeMap = { indicator: { cls: 'chip-blue', icon: 'tag' }, report: { cls: 'chip-grey', icon: 'description' }, 'threat-actor': { cls: 'chip-orange', icon: 'person' } };
+      srcRows = sources.map(s => {
+        const m = typeMap[s.type] || { cls: 'chip-grey', icon: 'circle' };
+        return `<span class="chip-badge ${m.cls} chip-src">
+          <span class="material-symbols-outlined" style="font-size:11px;vertical-align:middle">${m.icon}</span>
+          ${highlight(s.name || '', query)}
+        </span>`;
+      }).join('');
+    }
 
     const answerHtml = marked.parse(log.answer || '');
+    const typeIcon   = isMitre ? 'menu_book' : 'forum';
+    const typeClass  = isMitre ? 'mitre' : 'ask';
 
     return `<div class="log-card" data-idx="${i}">
       <div class="log-card-top">
         <div class="log-top-left">
-          <span class="log-type-icon ask"><span class="material-symbols-outlined">forum</span></span>
-          <div class="log-q">${highlight(log.question, query)}</div>
+          <span class="log-type-icon ${typeClass}"><span class="material-symbols-outlined">${typeIcon}</span></span>
+          <div class="log-q">${highlight(displayQ, query)}</div>
         </div>
         <button class="log-toggle-btn" title="展開回答">
           <span class="material-symbols-outlined">expand_more</span>
@@ -2468,53 +2741,94 @@ function renderLogCard(log, type, i, query = '') {
         <span class="log-ts-chip"><span class="material-symbols-outlined" style="font-size:13px">schedule</span>${ts}</span>
         <span class="log-dur-chip"><span class="material-symbols-outlined" style="font-size:13px">timer</span>${dur}</span>
         <span class="log-lang-chip">${langBadge}</span>
-        ${sources.length ? `<span class="log-src-count">${sources.length} 個來源</span>` : ''}
+        ${sources.length ? `<span class="log-src-count">${sources.length} ${currentLang === 'zh-TW' ? '個來源' : 'sources'}</span>` : ''}
       </div>
       <div class="log-body">
         <div class="log-body-inner">
           <div class="log-answer md-content">${answerHtml}</div>
-          ${srcRows ? `<div class="log-sources-title">${currentLang === 'zh-TW' ? '參考來源' : 'Sources'}</div><div class="log-sources-row">${srcRows}</div>` : ''}
+          ${srcRows ? `<div class="log-sources-title">${currentLang === 'zh-TW' ? (isMitre ? '參考依據' : '參考來源') : 'References'}</div><div class="log-sources-row">${srcRows}</div>` : ''}
         </div>
       </div>
     </div>`;
   } else {
     const iocs = log.iocs || [];
     const ttps = log.ttps || [];
-    const iocHtml = iocs.length
-      ? iocs.map(v => `<span class="chip-badge chip-blue">${highlight(v, query)}</span>`).join('')
-      : `<span class="chip-badge chip-grey">—</span>`;
-    const ttpHtml = ttps.length
-      ? ttps.map(v => `<span class="chip-badge chip-orange">${highlight(v, query)}</span>`).join('')
-      : '';
-    const resultHtml = marked.parse(log.result || '');
+    const zh = currentLang === 'zh-TW';
 
-    return `<div class="log-card" data-idx="${i}">
+    // Platform colour mapping
+    const platColors = {
+      sigma:   { cls: 'plat-sigma',   label: 'Sigma' },
+      yara:    { cls: 'plat-yara',    label: 'YARA' },
+      kql:     { cls: 'plat-kql',     label: 'KQL' },
+      spl:     { cls: 'plat-spl',     label: 'SPL' },
+      elastic: { cls: 'plat-elastic', label: 'Elastic' },
+      qradar:  { cls: 'plat-qradar',  label: 'QRadar' },
+    };
+    const platKey = (log.platform || '').toLowerCase();
+    const platInfo = platColors[platKey] || { cls: 'plat-generic', label: log.platform || '—' };
+
+    const iocHtml = iocs.map(v =>
+      `<span class="chip-badge chip-blue log-ioc-chip"><span class="material-symbols-outlined" style="font-size:10px;vertical-align:middle;margin-right:2px">tag</span>${highlight(escHtml(v), query)}</span>`
+    ).join('');
+    const ttpHtml = ttps.map(v =>
+      `<span class="chip-badge chip-orange">${highlight(escHtml(v), query)}</span>`
+    ).join('');
+
+    // Extract plain-text summary (non-code lines) and code block separately
+    const raw = log.result || '';
+    // Split result into narrative and code blocks for distinct rendering
+    const codeBlockRe = /```[\w]*\n([\s\S]*?)```/g;
+    let narrative = raw.replace(codeBlockRe, '').replace(/\n{3,}/g, '\n\n').trim();
+    const codeBlocks = [];
+    let m;
+    const re2 = /```([\w]*)\n([\s\S]*?)```/g;
+    while ((m = re2.exec(raw)) !== null) {
+      codeBlocks.push({ lang: m[1] || 'yaml', code: m[2].trimEnd() });
+    }
+    const narrativeHtml = narrative ? `<div class="hunt-narrative md-body">${marked.parse(narrative)}</div>` : '';
+    const codeHtml = codeBlocks.map(b => `
+      <div class="hunt-rule-block">
+        <div class="hunt-rule-hdr">
+          <span class="hunt-rule-lang">${escHtml(b.lang.toUpperCase() || 'RULE')}</span>
+          <button class="hunt-copy-btn" data-copy="${escHtml(b.code)}" title="${zh ? '複製' : 'Copy'}">⎘</button>
+        </div>
+        <pre class="hunt-rule-pre"><code class="language-${escHtml(b.lang || 'yaml')}">${escHtml(b.code)}</code></pre>
+      </div>`).join('');
+
+    const contextPreview = log.context ? log.context.substring(0, 70) + (log.context.length > 70 ? '…' : '') : '';
+
+    return `<div class="log-card hunt-log-card" data-idx="${i}">
       <div class="log-card-top">
         <div class="log-top-left">
           <span class="log-type-icon hunt"><span class="material-symbols-outlined">manage_search</span></span>
           <div class="log-q">
-            <span class="log-platform-name">${highlight(log.platform, query)}</span>
-            ${log.context ? `<span class="log-context-preview"> — ${highlight(log.context.substring(0,60), query)}${log.context.length > 60 ? '…' : ''}</span>` : ''}
+            <span class="hunt-plat-badge ${platInfo.cls}">${highlight(platInfo.label, query)}</span>
+            ${contextPreview ? `<span class="hunt-context-preview">${highlight(escHtml(contextPreview), query)}</span>` : ''}
           </div>
         </div>
-        <button class="log-toggle-btn" title="展開規則">
+        <button class="log-toggle-btn" title="${zh ? '展開規則' : 'Expand rule'}">
           <span class="material-symbols-outlined">expand_more</span>
         </button>
       </div>
       <div class="log-meta-row">
         <span class="log-ts-chip"><span class="material-symbols-outlined" style="font-size:13px">schedule</span>${ts}</span>
         <span class="log-dur-chip"><span class="material-symbols-outlined" style="font-size:13px">timer</span>${dur}</span>
-        <span class="log-lang-chip">${langBadge}</span>
-        ${iocs.length ? `<span class="log-ioc-count">IOC ×${iocs.length}</span>` : ''}
-        ${ttps.length ? `<span class="log-ttp-count">TTP ×${ttps.length}</span>` : ''}
+        ${iocs.length ? `<span class="log-ioc-count"><span class="material-symbols-outlined" style="font-size:11px">tag</span> ${iocs.length} IOC</span>` : ''}
+        ${ttps.length ? `<span class="log-ttp-count"><span class="material-symbols-outlined" style="font-size:11px">shield</span> ${ttps.length} TTP</span>` : ''}
       </div>
       <div class="log-body">
         <div class="log-body-inner">
-          ${iocs.length ? `<div class="log-field-label">IOC</div><div class="log-chips-row">${iocHtml}</div>` : ''}
-          ${ttps.length ? `<div class="log-field-label">TTP / ATT&amp;CK</div><div class="log-chips-row">${ttpHtml}</div>` : ''}
-          ${log.context ? `<div class="log-field-label">${currentLang === 'zh-TW' ? '背景說明' : 'Context'}</div><div class="log-context-full">${escHtml(log.context)}</div>` : ''}
-          <div class="log-field-label">${currentLang === 'zh-TW' ? '產生的規則' : 'Generated Rule'}</div>
-          <div class="log-answer md-content">${resultHtml}</div>
+          ${iocs.length ? `
+            <div class="hunt-section-label"><span class="material-symbols-outlined">tag</span> IOC</div>
+            <div class="log-chips-row hunt-ioc-row">${iocHtml}</div>` : ''}
+          ${ttps.length ? `
+            <div class="hunt-section-label"><span class="material-symbols-outlined">shield</span> ATT&amp;CK TTP</div>
+            <div class="log-chips-row">${ttpHtml}</div>` : ''}
+          ${log.context ? `
+            <div class="hunt-section-label"><span class="material-symbols-outlined">info</span> ${zh ? '背景說明' : 'Context'}</div>
+            <div class="hunt-context-box">${escHtml(log.context)}</div>` : ''}
+          <div class="hunt-section-label"><span class="material-symbols-outlined">code</span> ${zh ? '產生的規則' : 'Generated Rule'}</div>
+          ${narrativeHtml}${codeHtml || `<div class="md-body">${marked.parse(raw)}</div>`}
         </div>
       </div>
     </div>`;

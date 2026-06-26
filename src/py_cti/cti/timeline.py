@@ -105,13 +105,25 @@ class TimelineService:
                 if not oid or oid in seen or "campaign" not in etype:
                     continue
                 seen.add(oid)
-                c_first = _format_date(obj.get("first_seen") or obj.get("start_time"))
-                c_last = _format_date(obj.get("last_seen") or obj.get("stop_time"))
+                # Stub objects from relationship list lack date fields; fetch full object
+                try:
+                    full = self.client.campaign.read(id=oid) or {}
+                except Exception:
+                    full = {}
+                c_first = _format_date(
+                    full.get("first_seen") or full.get("start_time")
+                    or rel.get("start_time")
+                )
+                c_last = _format_date(
+                    full.get("last_seen") or full.get("stop_time")
+                    or rel.get("stop_time")
+                )
+                title = _name(full) or _name(obj)
                 if c_first:
                     events.append({
                         "date": c_first,
                         "type": "campaign",
-                        "title": _name(obj),
+                        "title": title,
                         "detail": "攻擊行動開始 / Campaign start",
                         "kind": "start",
                     })
@@ -119,7 +131,7 @@ class TimelineService:
                     events.append({
                         "date": c_last,
                         "type": "campaign",
-                        "title": _name(obj),
+                        "title": title,
                         "detail": "攻擊行動結束 / Campaign end",
                         "kind": "end",
                     })
@@ -135,12 +147,16 @@ class TimelineService:
                 first=25,
                 getAll=False,
             ) or []
-            if not raw_reports:
+        except Exception:
+            # objectContains filter unsupported in some OpenCTI versions
+            raw_reports = []
+        if not raw_reports:
+            try:
                 raw_reports = self.client.report.list(
                     search=_name(actor), first=25, getAll=False
                 ) or []
-        except Exception:
-            raw_reports = []
+            except Exception:
+                raw_reports = []
 
         for r in raw_reports:
             pub = _format_date(r.get("published") or r.get("created"))

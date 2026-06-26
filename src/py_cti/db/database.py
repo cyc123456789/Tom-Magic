@@ -77,7 +77,16 @@ def log_hunt(platform: str, iocs: list, ttps: list, context: str,
 def get_ask_logs(limit: int = 50, offset: int = 0) -> list[dict]:
     with _conn() as conn:
         rows = conn.execute(
-            "SELECT * FROM ask_logs ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            "SELECT * FROM ask_logs WHERE question NOT LIKE '[MITRE KB]%' ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            (limit, offset)
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def get_mitre_ask_logs(limit: int = 200, offset: int = 0) -> list[dict]:
+    with _conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM ask_logs WHERE question LIKE '[MITRE KB]%' ORDER BY created_at DESC LIMIT ? OFFSET ?",
             (limit, offset)
         ).fetchall()
         return [dict(r) for r in rows]
@@ -100,13 +109,15 @@ def get_hunt_logs(limit: int = 50, offset: int = 0) -> list[dict]:
 
 def get_stats() -> dict:
     with _conn() as conn:
-        ask_count  = conn.execute("SELECT COUNT(*) FROM ask_logs").fetchone()[0]
-        hunt_count = conn.execute("SELECT COUNT(*) FROM hunt_logs").fetchone()[0]
-        ask_avg    = conn.execute("SELECT AVG(duration_ms) FROM ask_logs").fetchone()[0] or 0
-        hunt_avg   = conn.execute("SELECT AVG(duration_ms) FROM hunt_logs").fetchone()[0] or 0
+        ask_count   = conn.execute("SELECT COUNT(*) FROM ask_logs WHERE question NOT LIKE '[MITRE KB]%'").fetchone()[0]
+        mitre_count = conn.execute("SELECT COUNT(*) FROM ask_logs WHERE question LIKE '[MITRE KB]%'").fetchone()[0]
+        hunt_count  = conn.execute("SELECT COUNT(*) FROM hunt_logs").fetchone()[0]
+        ask_avg     = conn.execute("SELECT AVG(duration_ms) FROM ask_logs WHERE question NOT LIKE '[MITRE KB]%'").fetchone()[0] or 0
+        hunt_avg    = conn.execute("SELECT AVG(duration_ms) FROM hunt_logs").fetchone()[0] or 0
         return {
-            "ask_count":   ask_count,
-            "hunt_count":  hunt_count,
-            "ask_avg_ms":  round(ask_avg),
-            "hunt_avg_ms": round(hunt_avg),
+            "ask_count":    ask_count,
+            "mitre_count":  mitre_count,
+            "hunt_count":   hunt_count,
+            "ask_avg_ms":   round(ask_avg),
+            "hunt_avg_ms":  round(hunt_avg),
         }
